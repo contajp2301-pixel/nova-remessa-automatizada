@@ -11,6 +11,7 @@ import type { Usuario, Cargo } from "@/lib/types";
 import { permissoesPorCargo, type PermissoesUsuario } from "@/lib/permissions";
 import { normalizeCargo } from "@/lib/cargo-utils";
 import { cargoLabel, cargoBadgeClass } from "@/lib/cargo-utils";
+import { postLogoutActivity } from "@/lib/client-activity";
 
 interface AuthContextType {
   usuario: Usuario | null;
@@ -61,7 +62,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const permissoes = cargo ? permissoesPorCargo(cargo) : null;
 
   const logout = () => {
-    signOut({ callbackUrl: "/login" });
+    postLogoutActivity();
+    void signOut({ callbackUrl: "/login" });
   };
 
   const isAdmin = permissoes?.isAdministrador ?? false;

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Plus, Trash2, Pencil, Check, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/select";
 import { Card, CardContent } from "@/components/ui/card";
 import type { Venda } from "@/lib/types";
+import { postUserActivity } from "@/lib/client-activity";
 
 interface VendasTabProps {
   vendas: Venda[];
@@ -25,6 +26,8 @@ interface VendasTabProps {
   disabled?: boolean;
   /** Perfil somente leitura (ex.: visualizador, gerente). */
   readOnly?: boolean;
+  /** Chamado ao confirmar alteração dos créditos base. */
+  onCreditosSalvos?: (novoValor: number, valorAnterior: number) => void;
 }
 
 function formatCurrency(value: number): string {
@@ -44,10 +47,46 @@ export function VendasTab({
   creditosDisponiveis,
   disabled = false,
   readOnly = false,
+  onCreditosSalvos,
 }: VendasTabProps) {
   const bloqueadoEdicao = readOnly || disabled;
   const [editandoCreditos, setEditandoCreditos] = useState(false);
   const [novoCredito, setNovoCredito] = useState(creditosBase.toString());
+  const vendaDebounceRef = useRef<Map<number, ReturnType<typeof setTimeout>>>(
+    new Map()
+  );
+
+  useEffect(() => {
+    setNovoCredito(creditosBase.toString());
+  }, [creditosBase]);
+
+  const scheduleVendaAlteracao = (id: number, v: Venda) => {
+    if (readOnly || bloqueadoEdicao) return;
+    const prev = vendaDebounceRef.current.get(id);
+    if (prev) clearTimeout(prev);
+    const t = setTimeout(() => {
+      vendaDebounceRef.current.delete(id);
+      postUserActivity({
+        action: "venda_alteracao",
+        value: v.valorTotal,
+        detail: JSON.stringify({
+          vendaId: id,
+          cliente: v.nomeCliente,
+          status: v.status,
+          dataVenda: v.dataVenda,
+        }),
+      });
+    }, 900);
+    vendaDebounceRef.current.set(id, t);
+  };
+
+  useEffect(() => {
+    const m = vendaDebounceRef.current;
+    return () => {
+      for (const t of m.values()) clearTimeout(t);
+      m.clear();
+    };
+  }, []);
 
   // Cálculos automáticos
   const quantidadeVendas = vendas.length;
@@ -72,17 +111,30 @@ export function VendasTab({
       usuarioNome: "",
     };
     setVendas([...vendas, novaVenda]);
+    if (!readOnly && !bloqueadoEdicao) {
+      postUserActivity({
+        action: "nova_venda",
+        value: 0,
+        detail: JSON.stringify({ vendaId: novaVenda.id, etapa: "nova_linha" }),
+      });
+    }
   };
 
   const atualizarVenda = (id: number, campo: keyof Venda, valor: string | number) => {
-    setVendas(
-      vendas.map((v) =>
-        v.id === id ? { ...v, [campo]: valor } : v
-      )
-    );
+    const current = vendas.find((v) => v.id === id);
+    if (!current) return;
+    const next = { ...current, [campo]: valor };
+    setVendas(vendas.map((v) => (v.id === id ? next : v)));
+    scheduleVendaAlteracao(id, next);
   };
 
   const removerVenda = (id: number) => {
+    if (!readOnly && !bloqueadoEdicao) {
+      postUserActivity({
+        action: "venda_exclusao",
+        detail: JSON.stringify({ vendaId: id }),
+      });
+    }
     setVendas(vendas.filter((v) => v.id !== id));
   };
 
@@ -166,7 +218,9 @@ export function VendasTab({
                     variant="ghost"
                     className="h-9 w-9 p-0 text-emerald-400 hover:bg-emerald-500/15 hover:text-emerald-300"
                     onClick={() => {
-                      setCreditosBase(parseInt(novoCredito) || 0);
+                      const next = parseInt(novoCredito) || 0;
+                      onCreditosSalvos?.(next, creditosBase);
+                      setCreditosBase(next);
                       setEditandoCreditos(false);
                     }}
                   >

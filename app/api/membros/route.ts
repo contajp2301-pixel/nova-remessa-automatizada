@@ -5,7 +5,8 @@ import {
   setMemberCargo,
   listMembersSorted,
 } from "@/lib/membros-store";
-import { isCargo } from "@/lib/cargo-utils";
+import { appendActivity } from "@/lib/activity-log-store";
+import { isCargo, normalizeCargo } from "@/lib/cargo-utils";
 import type { Cargo } from "@/lib/types";
 
 export const runtime = "nodejs";
@@ -53,6 +54,10 @@ export async function PATCH(request: Request) {
   }
   const newCargo = cargoRaw as Cargo;
 
+  const stateBefore = await readMembrosState();
+  const alvo = stateBefore.members[targetUserId];
+  const cargoAnterior = alvo ? normalizeCargo(alvo.cargo) : null;
+
   const result = await setMemberCargo({
     targetUserId,
     newCargo,
@@ -60,6 +65,25 @@ export async function PATCH(request: Request) {
   if (!result.ok) {
     return NextResponse.json({ error: result.error }, { status: 400 });
   }
+
+  const actor = gate.session.user;
+  const actorNome =
+    actor.name?.trim() ||
+    (actor.email ? actor.email.split("@")[0] : null) ||
+    "Administrador";
+
+  await appendActivity({
+    action: "mudanca_cargo",
+    userId: targetUserId,
+    userName: alvo?.name?.trim() || alvo?.email?.split("@")[0] || "Membro",
+    userEmail: alvo?.email ?? "",
+    cargo: newCargo,
+    detail: JSON.stringify({ de: cargoAnterior, para: newCargo }),
+    actorUserId: actor.id ?? null,
+    actorName: actorNome,
+    skipThrottle: true,
+  }).catch(() => {});
+
   const state = await readMembrosState();
   return NextResponse.json({ members: listMembersSorted(state) });
 }

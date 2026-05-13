@@ -7,6 +7,7 @@ import {
   PieChart,
   Radio,
   Users,
+  ScrollText,
 } from "lucide-react";
 import { TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
@@ -37,7 +38,8 @@ export function DashboardNav({ items, active, onSelect }: DashboardNavProps) {
           "mb-8 hidden h-auto w-full gap-1.5 rounded-2xl border border-white/[0.08] bg-black/25 p-1.5 shadow-inner backdrop-blur-md md:grid",
           cols <= 3 && "grid-cols-3",
           cols === 4 && "grid-cols-4",
-          cols >= 5 && "grid-cols-5"
+          cols === 5 && "grid-cols-5",
+          cols >= 6 && "grid-cols-6"
         )}
       >
         {visible.map((item) => (
@@ -76,7 +78,8 @@ export function DashboardNav({ items, active, onSelect }: DashboardNavProps) {
             "grid gap-1",
             cols <= 3 && "grid-cols-3",
             cols === 4 && "grid-cols-4",
-            cols >= 5 && "grid-cols-5"
+            cols === 5 && "grid-cols-5",
+            cols >= 6 && "grid-cols-3"
           )}
         >
           {visible.map((item) => {
@@ -120,5 +123,6 @@ export function dashboardNavItems(): Omit<DashboardNavItem, "show">[] {
     { value: "resumo", label: "Resumo", icon: PieChart },
     { value: "operacoes", label: "Ops", icon: Radio, accent: true },
     { value: "membros", label: "Equipe", icon: Users },
+    { value: "logs", label: "Logs", icon: ScrollText },
   ];
 }

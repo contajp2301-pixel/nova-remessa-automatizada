@@ -4,6 +4,7 @@ import {
   getEffectiveCargo,
   upsertMemberOnSignIn,
 } from "@/lib/membros-store";
+import { appendActivity } from "@/lib/activity-log-store";
 
 /**
  * Instância completa (Node): persistência de membros/cargos em Blobs/fs.
@@ -35,6 +36,21 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           name: user.name,
           image: user.image,
         });
+        const cargo = await getEffectiveCargo(user.id, user.email ?? null);
+        const nome =
+          user.name?.trim() ||
+          (user.email ? user.email.split("@")[0] : null) ||
+          "Usuário";
+        await appendActivity({
+          action: "login",
+          userId: user.id,
+          userName: nome,
+          userEmail: user.email ?? "",
+          cargo,
+          ip: null,
+          userAgent: null,
+          skipThrottle: true,
+        }).catch(() => {});
       }
     },
   },

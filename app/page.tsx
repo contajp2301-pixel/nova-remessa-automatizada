@@ -16,8 +16,10 @@ import { PushNotificationSettings } from "@/components/push-notification-setting
 import { Spinner } from "@/components/ui/spinner";
 import { DashboardNav, dashboardNavItems } from "@/components/dashboard-nav";
 import { GerenciarEquipePanel } from "@/components/gerenciar-equipe-panel";
+import { AdminLogsPanel } from "@/components/admin-logs-panel";
 import { MobileWorkspaceDrawer } from "@/components/mobile-workspace-drawer";
 import type { Venda, Reinvestimento, DadosUsuario, Notificacao, StatusOperacao, HistoricoOperacao } from "@/lib/types";
+import { postUserActivity } from "@/lib/client-activity";
 import { format } from "date-fns";
 
 function AppContent() {
@@ -96,7 +98,8 @@ function AppContent() {
         d.value === "reinvestimentos" ||
         d.value === "resumo" ||
         (d.value === "operacoes" && permissoes.canViewOperacoesTab) ||
-        (d.value === "membros" && permissoes.canManageMembros),
+        (d.value === "membros" && permissoes.canManageMembros) ||
+        (d.value === "logs" && permissoes.canViewAuditLogs),
     }));
   }, [permissoes]);
 
@@ -104,7 +107,13 @@ function AppContent() {
     if (!permissoes) return;
     if (tab === "operacoes" && !permissoes.canViewOperacoesTab) setTab("vendas");
     if (tab === "membros" && !permissoes.canManageMembros) setTab("vendas");
+    if (tab === "logs" && !permissoes.canViewAuditLogs) setTab("vendas");
   }, [tab, permissoes]);
+
+  useEffect(() => {
+    if (!usuario?.id) return;
+    postUserActivity({ action: "acesso_dashboard" });
+  }, [usuario?.id]);
 
   if (sessionStatus === "loading") {
     return (
@@ -257,6 +266,11 @@ function AppContent() {
         'inicio-operacoes'
       );
     }
+
+    postUserActivity({
+      action: "inicio_operacoes",
+      detail: JSON.stringify({ data: hoje }),
+    });
   };
 
   const encerrarOperacoes = () => {
@@ -319,6 +333,18 @@ function AppContent() {
         'fim-operacoes'
       );
     }
+
+    postUserActivity({
+      action: "fim_operacoes",
+      value: lucroFinal,
+      detail: JSON.stringify({
+        data: hoje,
+        quantidadeVendas: vendasHoje.length,
+        quantidadeReinvestimentos: reinvestimentosHoje.length,
+        totalVendas: totalVendasDia,
+        totalReinvestido: totalReinvestidoDia,
+      }),
+    });
   };
 
   // Funções de admin para controlar operações de outros usuários
@@ -346,6 +372,14 @@ function AppContent() {
       lida: false,
     };
     setNotificacoes((prev) => [novaNotificacao, ...prev]);
+    postUserActivity({
+      action: "inicio_operacoes_admin",
+      subjectUserId: usuarioId,
+      subjectName: usuarioNome,
+      subjectEmail: "",
+      subjectCargo: "funcionario",
+      detail: JSON.stringify({ data: hoje }),
+    });
   };
 
   const encerrarOperacoesAdmin = (usuarioId: string, usuarioNome: string) => {
@@ -412,6 +446,22 @@ function AppContent() {
       `${usuarioNome} encerrou o dia: ${vendasHojeUsuario.length} vendas (${vendasFormatado}) | Lucro: ${lucroFormatado}`,
       'fim-operacoes'
     );
+
+    postUserActivity({
+      action: "fim_operacoes_admin",
+      subjectUserId: usuarioId,
+      subjectName: usuarioNome,
+      subjectEmail: "",
+      subjectCargo: "funcionario",
+      value: lucroFinalUsuario,
+      detail: JSON.stringify({
+        data: hoje,
+        quantidadeVendas: vendasHojeUsuario.length,
+        quantidadeReinvestimentos: reinvestimentosHojeUsuario.length,
+        totalVendas: totalVendasUsuario,
+        totalReinvestido: totalReinvestidoUsuario,
+      }),
+    });
   };
 
   // Funções de notificações
@@ -533,6 +583,13 @@ function AppContent() {
               creditosDisponiveis={creditosDisponiveis}
               disabled={precisaIniciarOperacoes}
               readOnly={!p.canEditVendas}
+              onCreditosSalvos={(novo, anterior) => {
+                postUserActivity({
+                  action: "creditos_alterados",
+                  value: novo,
+                  detail: JSON.stringify({ anterior, novo }),
+                });
+              }}
             />
           </TabsContent>
 
@@ -577,6 +634,15 @@ function AppContent() {
               className="tab-panel-enter mt-2 focus-visible:outline-none md:mt-4"
             >
               <GerenciarEquipePanel />
+            </TabsContent>
+          )}
+
+          {p.canViewAuditLogs && (
+            <TabsContent
+              value="logs"
+              className="tab-panel-enter mt-2 focus-visible:outline-none md:mt-4"
+            >
+              <AdminLogsPanel />
             </TabsContent>
           )}
         </Tabs>

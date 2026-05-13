@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useEffect, useState } from "react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { useAuth, getCargoLabel, getCargoColor } from "@/contexts/auth-context";
@@ -34,6 +34,7 @@ function nomeUsuarioNosDados(
 
 export function AdminPanel({ dadosPorUsuario }: AdminPanelProps) {
   const { isAdmin } = useAuth();
+  const [activeTodayCount, setActiveTodayCount] = useState<number | null>(null);
   const hoje = format(new Date(), "yyyy-MM-dd");
   const hojeFormatado = format(new Date(), "dd 'de' MMMM 'de' yyyy", {
     locale: ptBR,
@@ -77,6 +78,35 @@ export function AdminPanel({ dadosPorUsuario }: AdminPanelProps) {
     return out;
   }, [dadosPorUsuario, hoje]);
 
+  useEffect(() => {
+    if (!isAdmin) return;
+    let cancelled = false;
+    const load = async () => {
+      try {
+        const res = await fetch("/api/activity?summary=1");
+        if (!res.ok || cancelled) return;
+        const data = (await res.json()) as { activeTodayCount?: number };
+        setActiveTodayCount(data.activeTodayCount ?? 0);
+      } catch {
+        if (!cancelled) setActiveTodayCount(null);
+      }
+    };
+    void load();
+    const id = setInterval(() => {
+      if (typeof document !== "undefined" && document.hidden) return;
+      void load();
+    }, 5000);
+    const onVis = () => {
+      if (!document.hidden) void load();
+    };
+    document.addEventListener("visibilitychange", onVis);
+    return () => {
+      cancelled = true;
+      clearInterval(id);
+      document.removeEventListener("visibilitychange", onVis);
+    };
+  }, [isAdmin]);
+
   if (!isAdmin) return null;
 
   const totalVendasDia = operacoesHoje.reduce((acc, o) => acc + o.totalVendas, 0);
@@ -118,10 +148,14 @@ export function AdminPanel({ dadosPorUsuario }: AdminPanelProps) {
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                  Ativos hoje
+                  Usuários ativos hoje
                 </p>
                 <p className="mt-2 text-3xl font-semibold tabular-nums tracking-tight text-foreground">
-                  {operacoesHoje.length}
+                  {activeTodayCount ?? "—"}
+                </p>
+                <p className="mt-1 text-[11px] leading-snug text-muted-foreground/90">
+                  Login, dashboard, operações, vendas e reinvestimentos (registro
+                  no servidor).
                 </p>
               </div>
               <div className="rounded-xl bg-primary/15 p-3 ring-1 ring-inset ring-primary/20">

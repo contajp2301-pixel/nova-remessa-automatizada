@@ -1,10 +1,12 @@
 "use client";
 
+import { useRef, useEffect } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import type { Reinvestimento } from "@/lib/types";
+import { postUserActivity } from "@/lib/client-activity";
 
 interface ReinvestimentosTabProps {
   reinvestimentos: Reinvestimento[];
@@ -27,6 +29,36 @@ export function ReinvestimentosTab({
   readOnly = false,
 }: ReinvestimentosTabProps) {
   const bloqueadoEdicao = readOnly || disabled;
+  const reinvDebounceRef = useRef<Map<number, ReturnType<typeof setTimeout>>>(
+    new Map()
+  );
+
+  useEffect(() => {
+    const m = reinvDebounceRef.current;
+    return () => {
+      for (const t of m.values()) clearTimeout(t);
+      m.clear();
+    };
+  }, []);
+
+  const scheduleReinvAlteracao = (id: number, r: Reinvestimento) => {
+    if (readOnly || bloqueadoEdicao) return;
+    const prev = reinvDebounceRef.current.get(id);
+    if (prev) clearTimeout(prev);
+    const t = setTimeout(() => {
+      reinvDebounceRef.current.delete(id);
+      postUserActivity({
+        action: "reinvestimento_alteracao",
+        value: r.valor,
+        detail: JSON.stringify({
+          reinvestimentoId: id,
+          descricao: r.descricao,
+          data: r.data,
+        }),
+      });
+    }, 900);
+    reinvDebounceRef.current.set(id, t);
+  };
 
   const totalReinvestido = reinvestimentos.reduce((acc, r) => acc + r.valor, 0);
   const quantidadeReinvestimentos = reinvestimentos.length;
@@ -46,6 +78,16 @@ export function ReinvestimentosTab({
       usuarioNome: "",
     };
     setReinvestimentos([...reinvestimentos, novoReinvestimento]);
+    if (!readOnly && !bloqueadoEdicao) {
+      postUserActivity({
+        action: "novo_reinvestimento",
+        value: 0,
+        detail: JSON.stringify({
+          reinvestimentoId: novoReinvestimento.id,
+          etapa: "nova_linha",
+        }),
+      });
+    }
   };
 
   const atualizarReinvestimento = (
@@ -53,12 +95,22 @@ export function ReinvestimentosTab({
     campo: keyof Reinvestimento,
     valor: string | number
   ) => {
+    const current = reinvestimentos.find((r) => r.id === id);
+    if (!current) return;
+    const next = { ...current, [campo]: valor };
     setReinvestimentos(
-      reinvestimentos.map((r) => (r.id === id ? { ...r, [campo]: valor } : r))
+      reinvestimentos.map((r) => (r.id === id ? next : r))
     );
+    scheduleReinvAlteracao(id, next);
   };
 
   const removerReinvestimento = (id: number) => {
+    if (!readOnly && !bloqueadoEdicao) {
+      postUserActivity({
+        action: "reinvestimento_exclusao",
+        detail: JSON.stringify({ reinvestimentoId: id }),
+      });
+    }
     setReinvestimentos(reinvestimentos.filter((r) => r.id !== id));
   };
 

@@ -14,6 +14,8 @@ export interface PermissoesUsuario {
   canViewOperacoesTab: boolean;
   canManageOperacoesEquipe: boolean;
   canViewPainelAdminResumo: boolean;
+  /** Logs de auditoria e atividade (somente administrador). */
+  canViewAuditLogs: boolean;
   canManageMembros: boolean;
   canViewNotificacoesEquipe: boolean;
   precisaFluxoOperacoesDia: boolean;
@@ -37,6 +39,7 @@ export function permissoesPorCargo(cargo: Cargo): PermissoesUsuario {
     canViewOperacoesTab: isAdministrador || isGerente,
     canManageOperacoesEquipe: isAdministrador,
     canViewPainelAdminResumo: isAdministrador,
+    canViewAuditLogs: isAdministrador,
     canManageMembros: isAdministrador,
     canViewNotificacoesEquipe: isAdministrador || isGerente,
     precisaFluxoOperacoesDia: isFuncionario,

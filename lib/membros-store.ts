@@ -1,5 +1,6 @@
 import type { Cargo } from "@/lib/types";
 import { normalizeCargo, isCargo } from "@/lib/cargo-utils";
+import { appendActivity } from "@/lib/activity-log-store";
 
 const BLOB_STORE_NAME = "controle-vendas-membros";
 const BLOB_KEY = "membros-state-v1";
@@ -148,6 +149,7 @@ export async function upsertMemberOnSignIn(user: {
   const now = new Date().toISOString();
   const email = user.email ?? "";
   const existing = state.members[user.id];
+  const isNew = !existing;
   if (existing) {
     state.members[user.id] = {
       ...existing,
@@ -168,6 +170,23 @@ export async function upsertMemberOnSignIn(user: {
     };
   }
   await writeMembrosState(state);
+  if (isNew) {
+    const nome =
+      user.name?.trim() ||
+      (email ? email.split("@")[0] : null) ||
+      "Novo usuário";
+    await appendActivity({
+      action: "cadastro",
+      userId: user.id,
+      userName: nome,
+      userEmail: email,
+      cargo: bootstrapCargoFromEnv(email),
+      ip: null,
+      userAgent: null,
+      detail: JSON.stringify({ origem: "oauth_primeiro_acesso" }),
+      skipThrottle: true,
+    }).catch(() => {});
+  }
 }
 
 export function countAdministradores(state: MembrosState): number {
