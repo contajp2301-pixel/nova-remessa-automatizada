@@ -10,7 +10,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { LogOut, User, ChevronDown, BarChart3 } from "lucide-react";
+import { LogOut, User, ChevronDown, Sparkles } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 export function UserHeader() {
   const { usuario, logout } = useAuth();
@@ -18,79 +19,100 @@ export function UserHeader() {
   if (!usuario) return null;
 
   return (
-    <div className="flex flex-col gap-4 border-b border-border/80 pb-4 md:flex-row md:items-center md:justify-between md:gap-6 md:border-0 md:pb-0">
-      <div className="flex min-w-0 flex-1 items-start gap-3">
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary">
-          <BarChart3 className="h-6 w-6" aria-hidden />
+    <div className="flex min-w-0 flex-1 flex-col gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+      <div className="flex min-w-0 items-start gap-4">
+        <div
+          className={cn(
+            "relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl",
+            "bg-gradient-to-br from-primary/25 via-primary/10 to-teal-500/10",
+            "ring-1 ring-inset ring-white/10 shadow-lg shadow-primary/10"
+          )}
+        >
+          <Sparkles className="h-6 w-6 text-primary" aria-hidden />
         </div>
-        <div className="min-w-0">
-          <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-            Controle de vendas
+        <div className="min-w-0 pt-0.5">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+            Workspace
           </p>
-          <h1 className="truncate text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-            Painel operacional
+          <h1 className="mt-1 truncate text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
+            Controle de vendas
           </h1>
-          <p className="mt-0.5 text-sm text-muted-foreground">
-            Resumo, operações e equipe em um só lugar.
+          <p className="mt-1 max-w-xl text-sm leading-relaxed text-muted-foreground">
+            Painel operacional — métricas, lançamentos e equipe.
           </p>
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 sm:justify-end">
+      <div className="flex shrink-0 items-center gap-2 sm:gap-3">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button
               variant="ghost"
-              className="h-12 min-h-[48px] gap-2 rounded-xl px-3 hover:bg-muted/60"
-            >
-              {usuario.imagemUrl ? (
-                <img
-                  src={usuario.imagemUrl}
-                  alt=""
-                  width={40}
-                  height={40}
-                  className="h-10 w-10 shrink-0 rounded-full object-cover"
-                  referrerPolicy="no-referrer"
-                />
-              ) : (
-                <div
-                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white ${getCargoColor(usuario.cargo)}`}
-                >
-                  {usuario.avatar}
-                </div>
+              className={cn(
+                "h-12 gap-3 rounded-2xl border border-transparent px-2 pr-3 sm:px-3",
+                "transition-all duration-200 hover:border-white/10 hover:bg-white/[0.04]"
               )}
-              <div className="hidden text-left sm:block">
-                <p className="max-w-[160px] truncate text-sm font-medium text-foreground">
+            >
+              <span
+                className={cn(
+                  "relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl ring-2 ring-white/10"
+                )}
+              >
+                {usuario.imagemUrl ? (
+                  <img
+                    src={usuario.imagemUrl}
+                    alt=""
+                    width={40}
+                    height={40}
+                    className="h-full w-full object-cover"
+                    referrerPolicy="no-referrer"
+                  />
+                ) : (
+                  <span
+                    className={cn(
+                      "flex h-full w-full items-center justify-center text-sm font-semibold text-white",
+                      getCargoColor(usuario.cargo)
+                    )}
+                  >
+                    {usuario.avatar}
+                  </span>
+                )}
+              </span>
+              <div className="hidden min-w-0 text-left md:block">
+                <p className="truncate text-sm font-medium text-foreground">
                   {usuario.nome}
                 </p>
                 <p className="text-xs text-muted-foreground">
                   {getCargoLabel(usuario.cargo)}
                 </p>
               </div>
-              <ChevronDown className="h-4 w-4 text-muted-foreground" />
+              <ChevronDown className="hidden h-4 w-4 shrink-0 text-muted-foreground sm:block" />
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent
             align="end"
-            className="w-64 border-border bg-popover text-popover-foreground"
+            className="w-72 rounded-xl border border-white/10 bg-popover/95 p-1 shadow-2xl backdrop-blur-xl"
           >
-            <DropdownMenuLabel className="text-muted-foreground">
-              Minha conta
+            <DropdownMenuLabel className="px-3 py-2 text-xs font-normal text-muted-foreground">
+              Conta
             </DropdownMenuLabel>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem className="cursor-default gap-2 focus:bg-muted">
-              <User className="h-4 w-4 shrink-0" />
-              <span className="truncate">{usuario.email}</span>
+            <DropdownMenuSeparator className="bg-white/10" />
+            <DropdownMenuItem className="cursor-default gap-3 rounded-lg px-3 py-2.5 focus:bg-white/[0.06]">
+              <User className="h-4 w-4 shrink-0 text-muted-foreground" />
+              <span className="truncate text-sm">{usuario.email}</span>
             </DropdownMenuItem>
-            <DropdownMenuItem className="cursor-default gap-2 focus:bg-muted">
-              <div
-                className={`h-3 w-3 shrink-0 rounded-full ${getCargoColor(usuario.cargo)}`}
+            <DropdownMenuItem className="cursor-default gap-3 rounded-lg px-3 py-2.5 focus:bg-white/[0.06]">
+              <span
+                className={cn(
+                  "h-2.5 w-2.5 shrink-0 rounded-full ring-2 ring-white/20",
+                  getCargoColor(usuario.cargo)
+                )}
               />
-              <span>{getCargoLabel(usuario.cargo)}</span>
+              <span className="text-sm">{getCargoLabel(usuario.cargo)}</span>
             </DropdownMenuItem>
-            <DropdownMenuSeparator />
+            <DropdownMenuSeparator className="bg-white/10" />
             <DropdownMenuItem
-              className="cursor-pointer gap-2 text-destructive focus:bg-destructive/10 focus:text-destructive"
+              className="cursor-pointer gap-3 rounded-lg px-3 py-2.5 text-destructive focus:bg-destructive/10 focus:text-destructive"
               onClick={() => logout()}
             >
               <LogOut className="h-4 w-4" />
@@ -103,11 +125,11 @@ export function UserHeader() {
           type="button"
           variant="outline"
           size="lg"
-          className="h-12 min-h-[48px] rounded-xl border-border px-4"
+          className="hidden h-11 rounded-xl border-white/10 bg-white/[0.03] px-4 shadow-sm transition-all duration-200 hover:bg-white/[0.06] sm:inline-flex"
           onClick={() => logout()}
         >
-          <LogOut className="h-4 w-4 sm:mr-2" />
-          <span className="hidden sm:inline">Sair</span>
+          <LogOut className="h-4 w-4" />
+          <span className="ml-2">Sair</span>
         </Button>
       </div>
     </div>

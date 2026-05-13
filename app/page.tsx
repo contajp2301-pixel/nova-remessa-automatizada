@@ -16,6 +16,7 @@ import { PushNotificationSettings } from "@/components/push-notification-setting
 import { Spinner } from "@/components/ui/spinner";
 import { DashboardNav, dashboardNavItems } from "@/components/dashboard-nav";
 import { GerenciarEquipePanel } from "@/components/gerenciar-equipe-panel";
+import { MobileWorkspaceDrawer } from "@/components/mobile-workspace-drawer";
 import type { Venda, Reinvestimento, DadosUsuario, Notificacao, StatusOperacao, HistoricoOperacao } from "@/lib/types";
 import { format } from "date-fns";
 
@@ -434,40 +435,49 @@ function AppContent() {
   const precisaIniciarOperacoes = isFuncionario && !operacoesAtivas;
   const p = permissoes!;
 
+  const headerTools = (
+    <>
+      {isFuncionario && (
+        <OperationsControl
+          operacoesAtivas={operacoesAtivas}
+          inicioTimestamp={statusAtual?.inicioTimestamp}
+          totalVendasDia={totalVendasDia}
+          quantidadeVendasDia={vendasHoje.length}
+          totalReinvestidoDia={totalReinvestidoDia}
+          onIniciarOperacoes={iniciarOperacoes}
+          onEncerrarOperacoes={encerrarOperacoes}
+        />
+      )}
+      {p.canViewNotificacoesEquipe && (
+        <>
+          <PushNotificationSettings
+            usuario={usuario}
+            onSubscriptionChange={setPushSubscription}
+          />
+          <NotificationsPanel
+            notificacoes={notificacoes}
+            onMarcarLida={marcarLida}
+            onMarcarTodasLidas={marcarTodasLidas}
+          />
+        </>
+      )}
+    </>
+  );
+
   return (
-    <main className="min-h-screen bg-background text-foreground antialiased pb-24 md:pb-10">
-      <div className="mx-auto max-w-[1400px] px-3 pt-4 sm:px-5 sm:pt-6 md:px-6">
-        <header className="mb-6 rounded-2xl border border-border/70 bg-card/50 p-4 shadow-lg shadow-black/20 backdrop-blur-md md:p-6">
-          <div className="flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
-            <div className="min-w-0 flex-1">
-              <UserHeader />
+    <main className="min-h-screen bg-background text-foreground antialiased pb-28 md:pb-12">
+      <div className="mx-auto max-w-[1440px] px-4 pt-5 sm:px-6 sm:pt-8 lg:px-8 lg:pt-10">
+        <header className="mb-8 rounded-2xl border border-white/[0.08] bg-card/40 p-5 shadow-[0_8px_40px_-12px_rgba(0,0,0,0.5)] backdrop-blur-xl sm:p-6 lg:p-8">
+          <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
+            <UserHeader />
+            <div className="hidden shrink-0 flex-wrap items-center justify-end gap-3 lg:flex">
+              {headerTools}
             </div>
-            <div className="flex flex-shrink-0 flex-wrap items-stretch justify-stretch gap-2 sm:justify-end sm:gap-3 md:items-center">
-              {isFuncionario && (
-                <OperationsControl
-                  operacoesAtivas={operacoesAtivas}
-                  inicioTimestamp={statusAtual?.inicioTimestamp}
-                  totalVendasDia={totalVendasDia}
-                  quantidadeVendasDia={vendasHoje.length}
-                  totalReinvestidoDia={totalReinvestidoDia}
-                  onIniciarOperacoes={iniciarOperacoes}
-                  onEncerrarOperacoes={encerrarOperacoes}
-                />
-              )}
-              {p.canViewNotificacoesEquipe && (
-                <>
-                  <PushNotificationSettings
-                    usuario={usuario}
-                    onSubscriptionChange={setPushSubscription}
-                  />
-                  <NotificationsPanel
-                    notificacoes={notificacoes}
-                    onMarcarLida={marcarLida}
-                    onMarcarTodasLidas={marcarTodasLidas}
-                  />
-                </>
-              )}
-            </div>
+            {(isFuncionario || p.canViewNotificacoesEquipe) && (
+              <div className="flex justify-end lg:hidden">
+                <MobileWorkspaceDrawer>{headerTools}</MobileWorkspaceDrawer>
+              </div>
+            )}
           </div>
         </header>
 
@@ -476,7 +486,7 @@ function AppContent() {
         )}
 
         {precisaIniciarOperacoes && (
-          <div className="mb-6 rounded-xl border border-amber-500/35 bg-amber-500/10 p-4 md:p-5">
+          <div className="mb-8 rounded-2xl border border-amber-500/30 bg-gradient-to-r from-amber-500/12 via-amber-500/8 to-transparent p-5 shadow-lg shadow-amber-900/10 md:p-6">
             <div className="flex items-start gap-3">
               <div className="rounded-lg bg-amber-500/20 p-2">
                 <svg
@@ -509,7 +519,10 @@ function AppContent() {
         <Tabs value={tab} onValueChange={setTab} className="w-full">
           <DashboardNav items={navItems} active={tab} onSelect={setTab} />
 
-          <TabsContent value="vendas" className="mt-4 focus-visible:outline-none md:mt-6">
+          <TabsContent
+            value="vendas"
+            className="tab-panel-enter mt-2 focus-visible:outline-none md:mt-4"
+          >
             <VendasTab
               vendas={vendas}
               setVendas={setVendas}
@@ -525,7 +538,7 @@ function AppContent() {
 
           <TabsContent
             value="reinvestimentos"
-            className="mt-4 focus-visible:outline-none md:mt-6"
+            className="tab-panel-enter mt-2 focus-visible:outline-none md:mt-4"
           >
             <ReinvestimentosTab
               reinvestimentos={reinvestimentos}
@@ -535,14 +548,17 @@ function AppContent() {
             />
           </TabsContent>
 
-          <TabsContent value="resumo" className="mt-4 focus-visible:outline-none md:mt-6">
+          <TabsContent
+            value="resumo"
+            className="tab-panel-enter mt-2 focus-visible:outline-none md:mt-4"
+          >
             <ResumoLucroTab vendas={vendas} reinvestimentos={reinvestimentos} />
           </TabsContent>
 
           {p.canViewOperacoesTab && (
             <TabsContent
               value="operacoes"
-              className="mt-4 focus-visible:outline-none md:mt-6"
+              className="tab-panel-enter mt-2 focus-visible:outline-none md:mt-4"
             >
               <OperacoesTab
                 dadosPorUsuario={dadosPorUsuario}
@@ -558,7 +574,7 @@ function AppContent() {
           {p.canManageMembros && (
             <TabsContent
               value="membros"
-              className="mt-4 focus-visible:outline-none md:mt-6"
+              className="tab-panel-enter mt-2 focus-visible:outline-none md:mt-4"
             >
               <GerenciarEquipePanel />
             </TabsContent>

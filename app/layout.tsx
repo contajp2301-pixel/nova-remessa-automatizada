@@ -1,13 +1,14 @@
 import type { Metadata } from 'next'
-import { DM_Sans } from 'next/font/google'
+import { Plus_Jakarta_Sans } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import { SessionProvider } from '@/components/session-provider'
 import './globals.css'
 
-const dmSans = DM_Sans({ 
-  subsets: ["latin"],
-  variable: "--font-dm-sans"
-});
+const plusJakarta = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  variable: '--font-plus-jakarta',
+  display: 'swap',
+})
 
 export const metadata: Metadata = {
   title: 'Controle de Vendas',
@@ -38,11 +39,12 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="pt-BR" className="bg-background">
-      <body className={`${dmSans.variable} font-sans antialiased`}>
-        <SessionProvider>
-          {children}
-        </SessionProvider>
+    <html lang="pt-BR" className="bg-background dark">
+      <body
+        className={`${plusJakarta.variable} font-sans antialiased text-[15px] leading-relaxed sm:text-base`}
+      >
+        <div className="pointer-events-none fixed inset-0 -z-10 app-mesh" aria-hidden />
+        <SessionProvider>{children}</SessionProvider>
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
     </html>

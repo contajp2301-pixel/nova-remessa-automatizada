@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, Suspense } from "react";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
+import { Sparkles } from "lucide-react";
 
 function LoginForm() {
   const { status } = useSession();
@@ -20,41 +21,38 @@ function LoginForm() {
 
   if (status === "loading" || status === "authenticated") {
     return (
-      <div className="min-h-screen bg-[#0f1419] flex items-center justify-center">
+      <div className="flex min-h-screen items-center justify-center bg-background">
         <div className="text-center">
-          <Spinner className="w-10 h-10 text-[#3b82f6] mx-auto mb-4" />
-          <p className="text-gray-400">Carregando...</p>
+          <Spinner className="mx-auto mb-4 h-10 w-10 text-primary" />
+          <p className="text-sm text-muted-foreground">Carregando…</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#0f1419] flex items-center justify-center p-4">
-      <div className="w-full max-w-md">
-        <div className="bg-[#1a2332] rounded-2xl p-8 shadow-2xl border border-[#2d3748]">
-          <div className="text-center mb-8">
-            <div className="w-20 h-20 bg-gradient-to-br from-[#3b82f6] to-[#0ea5a5] rounded-2xl flex items-center justify-center mx-auto mb-4">
-              <svg
-                className="w-10 h-10 text-white"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"
-                />
-              </svg>
+    <div className="flex min-h-screen items-center justify-center bg-background p-4">
+      <div className="pointer-events-none fixed inset-0 app-mesh opacity-90" aria-hidden />
+      <div className="relative w-full max-w-md">
+        <div className="rounded-2xl border border-white/[0.08] bg-card/70 p-8 shadow-2xl shadow-black/50 backdrop-blur-xl sm:p-10">
+          <div className="mb-8 text-center">
+            <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-2xl bg-gradient-to-br from-primary via-indigo-500 to-teal-500 shadow-lg shadow-primary/25 ring-1 ring-inset ring-white/20">
+              <Sparkles className="h-10 w-10 text-white" aria-hidden />
             </div>
-            <h1 className="text-3xl font-bold text-white mb-2">Controle de Vendas</h1>
-            <p className="text-gray-400">Painel operacional da equipe</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+              Workspace
+            </p>
+            <h1 className="mt-2 text-3xl font-semibold tracking-tight text-foreground">
+              Controle de Vendas
+            </h1>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Painel operacional da equipe
+            </p>
           </div>
 
-          <p className="text-gray-400 text-center text-sm mb-8">
-            Faça login para acessar o sistema de gestão de vendas e operações
+          <p className="mb-8 text-center text-sm leading-relaxed text-muted-foreground">
+            Entre com sua conta Google para acessar vendas, reinvestimentos e
+            operações.
           </p>
 
           <Button
@@ -64,9 +62,9 @@ function LoginForm() {
                 callbackUrl: callbackUrl.startsWith("/") ? callbackUrl : "/",
               })
             }
-            className="w-full h-12 bg-white hover:bg-gray-100 text-gray-800 font-medium rounded-lg flex items-center justify-center gap-3 transition-all"
+            className="flex h-12 w-full items-center justify-center gap-3 rounded-xl border border-white/10 bg-white font-semibold text-zinc-900 shadow-lg transition-all duration-200 hover:bg-zinc-100 hover:shadow-xl active:scale-[0.99]"
           >
-            <svg className="w-5 h-5" viewBox="0 0 24 24" aria-hidden>
+            <svg className="h-5 w-5" viewBox="0 0 24 24" aria-hidden>
               <path
                 fill="#4285F4"
                 d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
@@ -87,14 +85,14 @@ function LoginForm() {
             Entrar com Google
           </Button>
 
-          <p className="text-gray-500 text-xs text-center mt-8">
-            Ao continuar, você concorda com nossos termos de uso e política de
-            privacidade
+          <p className="mt-8 text-center text-xs leading-relaxed text-muted-foreground/80">
+            Ao continuar, você concorda com os termos de uso e a política de
+            privacidade da organização.
           </p>
         </div>
 
-        <p className="text-gray-600 text-xs text-center mt-6">
-          Connect - Sistema de Gestão
+        <p className="mt-8 text-center text-xs text-muted-foreground/60">
+          Controle de Vendas — experiência segura e em tempo real
         </p>
       </div>
     </div>
@@ -105,8 +103,8 @@ export default function LoginPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-[#0f1419] flex items-center justify-center">
-          <Spinner className="w-10 h-10 text-[#3b82f6]" />
+        <div className="flex min-h-screen items-center justify-center bg-background">
+          <Spinner className="h-10 w-10 text-primary" />
         </div>
       }
     >

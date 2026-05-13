@@ -108,7 +108,7 @@ function OperadorCard({
   };
 
   return (
-    <div className="bg-[#1a2332] rounded-lg border border-[#2d3748] overflow-hidden">
+    <div className="rounded-2xl border border-white/10 bg-card/60 shadow-lg overflow-hidden">
       {/* Header do card */}
       <div className="p-4">
         <div className="flex items-center justify-between">
@@ -117,10 +117,10 @@ function OperadorCard({
             onClick={() => setExpandido(!expandido)}
           >
             <div className={`p-2 rounded-full ${operacoesAtivas ? "bg-green-500/20" : "bg-gray-500/20"}`}>
-              <User className={`h-5 w-5 ${operacoesAtivas ? "text-green-400" : "text-gray-400"}`} />
+              <User className={`h-5 w-5 ${operacoesAtivas ? "text-green-400" : "text-muted-foreground"}`} />
             </div>
             <div>
-              <h3 className="font-semibold text-white">{usuario.nome}</h3>
+              <h3 className="font-semibold text-foreground">{usuario.nome}</h3>
               <div className="flex items-center gap-2 text-sm">
                 {operacoesAtivas ? (
                   <span className="flex items-center gap-1 text-green-400">
@@ -141,15 +141,15 @@ function OperadorCard({
             {/* Mini stats */}
             <div className="hidden md:flex items-center gap-4">
               <div className="text-center">
-                <p className="text-xs text-gray-400">Vendas</p>
-                <p className="text-sm font-semibold text-white">{vendasDoDia.length}</p>
+                <p className="text-xs text-muted-foreground">Vendas</p>
+                <p className="text-sm font-semibold text-foreground">{vendasDoDia.length}</p>
               </div>
               <div className="text-center">
-                <p className="text-xs text-gray-400">Total Vendido</p>
+                <p className="text-xs text-muted-foreground">Total Vendido</p>
                 <p className="text-sm font-semibold text-blue-400">{formatCurrency(totalVendas)}</p>
               </div>
               <div className="text-center">
-                <p className="text-xs text-gray-400">Lucro</p>
+                <p className="text-xs text-muted-foreground">Lucro</p>
                 <p className={`text-sm font-semibold ${lucroFinal >= 0 ? "text-green-400" : "text-red-400"}`}>
                   {formatCurrency(lucroFinal)}
                 </p>
@@ -166,7 +166,7 @@ function OperadorCard({
                       e.stopPropagation();
                       onIniciarOperacoes();
                     }}
-                    className="bg-green-600 hover:bg-green-700 text-white min-h-10 px-3"
+                    className="min-h-10 bg-green-600 px-3 text-white hover:bg-green-700"
                   >
                     <PlayCircle className="h-4 w-4 mr-1" />
                     Iniciar Vendas
@@ -178,7 +178,7 @@ function OperadorCard({
                       e.stopPropagation();
                       onEncerrarOperacoes();
                     }}
-                    className="bg-red-600 hover:bg-red-700 text-white min-h-10 px-3"
+                    className="min-h-10 bg-red-600 px-3 text-white hover:bg-red-700"
                   >
                     <StopCircle className="h-4 w-4 mr-1" />
                     Encerrar Vendas
@@ -189,12 +189,12 @@ function OperadorCard({
 
             <button 
               onClick={() => setExpandido(!expandido)}
-              className="p-1 hover:bg-[#2d3748] rounded transition-colors"
+              className="p-1 hover:bg-white/[0.06] rounded transition-colors"
             >
               {expandido ? (
-                <ChevronUp className="h-5 w-5 text-gray-400" />
+                <ChevronUp className="h-5 w-5 text-muted-foreground" />
               ) : (
-                <ChevronDown className="h-5 w-5 text-gray-400" />
+                <ChevronDown className="h-5 w-5 text-muted-foreground" />
               )}
             </button>
           </div>
@@ -203,14 +203,14 @@ function OperadorCard({
 
       {/* Conteúdo expandido */}
       {expandido && (
-        <div className="border-t border-[#2d3748] p-4">
+        <div className="border-t border-white/10 p-4">
           {/* Tabs internas */}
           <div className="flex gap-2 mb-4">
             <Button
               size="sm"
               variant={!mostrarHistorico ? "default" : "outline"}
               onClick={() => setMostrarHistorico(false)}
-              className={!mostrarHistorico ? "bg-[#3b82f6]" : "border-[#2d3748] text-gray-400"}
+              className={!mostrarHistorico ? "bg-primary text-primary-foreground" : "border-white/10 text-muted-foreground"}
             >
               <ShoppingCart className="h-4 w-4 mr-1" />
               Operações do Dia
@@ -219,7 +219,7 @@ function OperadorCard({
               size="sm"
               variant={mostrarHistorico ? "default" : "outline"}
               onClick={() => setMostrarHistorico(true)}
-              className={mostrarHistorico ? "bg-[#3b82f6]" : "border-[#2d3748] text-gray-400"}
+              className={mostrarHistorico ? "bg-primary text-primary-foreground" : "border-white/10 text-muted-foreground"}
             >
               <History className="h-4 w-4 mr-1" />
               Histórico ({historicoUsuario.length})
@@ -230,36 +230,36 @@ function OperadorCard({
             <>
               {/* Cards de resumo */}
               <div className="grid grid-cols-2 md:grid-cols-5 gap-3 mb-6">
-                <div className="bg-[#0f1419] rounded-lg p-3">
-                  <div className="flex items-center gap-2 text-gray-400 text-xs mb-1">
+                <div className="bg-black/30 rounded-lg p-3">
+                  <div className="flex items-center gap-2 text-muted-foreground text-xs mb-1">
                     <ShoppingCart className="h-3.5 w-3.5" />
                     Total Bruto
                   </div>
-                  <p className="text-lg font-bold text-white">{formatCurrency(totalVendas)}</p>
+                  <p className="text-lg font-bold text-foreground">{formatCurrency(totalVendas)}</p>
                 </div>
-                <div className="bg-[#0f1419] rounded-lg p-3">
-                  <div className="flex items-center gap-2 text-gray-400 text-xs mb-1">
+                <div className="bg-black/30 rounded-lg p-3">
+                  <div className="flex items-center gap-2 text-muted-foreground text-xs mb-1">
                     <TrendingDown className="h-3.5 w-3.5" />
                     Desconto (30%)
                   </div>
                   <p className="text-lg font-bold text-red-400">-{formatCurrency(totalDescontado)}</p>
                 </div>
-                <div className="bg-[#0f1419] rounded-lg p-3">
-                  <div className="flex items-center gap-2 text-gray-400 text-xs mb-1">
+                <div className="bg-black/30 rounded-lg p-3">
+                  <div className="flex items-center gap-2 text-muted-foreground text-xs mb-1">
                     <DollarSign className="h-3.5 w-3.5" />
                     Total Líquido
                   </div>
                   <p className="text-lg font-bold text-blue-400">{formatCurrency(totalLiquido)}</p>
                 </div>
-                <div className="bg-[#0f1419] rounded-lg p-3">
-                  <div className="flex items-center gap-2 text-gray-400 text-xs mb-1">
+                <div className="bg-black/30 rounded-lg p-3">
+                  <div className="flex items-center gap-2 text-muted-foreground text-xs mb-1">
                     <Repeat className="h-3.5 w-3.5" />
                     Reinvestido
                   </div>
                   <p className="text-lg font-bold text-amber-400">-{formatCurrency(totalReinvestido)}</p>
                 </div>
                 <div className={`rounded-lg p-3 ${lucroFinal >= 0 ? "bg-green-500/10" : "bg-red-500/10"}`}>
-                  <div className="flex items-center gap-2 text-gray-400 text-xs mb-1">
+                  <div className="flex items-center gap-2 text-muted-foreground text-xs mb-1">
                     <TrendingUp className="h-3.5 w-3.5" />
                     Lucro Final
                   </div>
@@ -272,8 +272,8 @@ function OperadorCard({
               {/* Tabelas de vendas e reinvestimentos */}
               <div className="grid md:grid-cols-2 gap-4">
                 {/* Vendas */}
-                <div className="bg-[#0f1419] rounded-lg p-4">
-                  <h4 className="font-semibold text-white mb-3 flex items-center gap-2">
+                <div className="bg-black/30 rounded-lg p-4">
+                  <h4 className="font-semibold text-foreground mb-3 flex items-center gap-2">
                     <ShoppingCart className="h-4 w-4 text-blue-400" />
                     Vendas do Dia ({vendasDoDia.length})
                   </h4>
@@ -289,8 +289,8 @@ function OperadorCard({
                 </div>
 
                 {/* Reinvestimentos */}
-                <div className="bg-[#0f1419] rounded-lg p-4">
-                  <h4 className="font-semibold text-white mb-3 flex items-center gap-2">
+                <div className="bg-black/30 rounded-lg p-4">
+                  <h4 className="font-semibold text-foreground mb-3 flex items-center gap-2">
                     <Repeat className="h-4 w-4 text-amber-400" />
                     Reinvestimentos do Dia ({reinvestimentosDoDia.length})
                   </h4>
@@ -336,9 +336,9 @@ function HistoricoItem({ historico }: { historico: HistoricoOperacao }) {
   const horaFim = format(new Date(historico.fimTimestamp), "HH:mm", { locale: ptBR });
 
   return (
-    <div className="bg-[#0f1419] rounded-lg border border-[#2d3748] overflow-hidden">
+    <div className="bg-black/30 rounded-lg border border-white/10 overflow-hidden">
       <div 
-        className="p-3 cursor-pointer hover:bg-[#1a2332] transition-colors"
+        className="p-3 cursor-pointer transition-colors hover:bg-white/[0.04]"
         onClick={() => setExpandido(!expandido)}
       >
         <div className="flex items-center justify-between">
@@ -347,8 +347,8 @@ function HistoricoItem({ historico }: { historico: HistoricoOperacao }) {
               <Calendar className="h-4 w-4 text-blue-400" />
             </div>
             <div>
-              <p className="font-medium text-white">{dataFormatada}</p>
-              <p className="text-xs text-gray-400">
+              <p className="font-medium text-foreground">{dataFormatada}</p>
+              <p className="text-xs text-muted-foreground">
                 <Clock className="h-3 w-3 inline mr-1" />
                 {horaInicio} - {horaFim}
               </p>
@@ -356,37 +356,37 @@ function HistoricoItem({ historico }: { historico: HistoricoOperacao }) {
           </div>
           <div className="flex items-center gap-4">
             <div className="text-right">
-              <p className="text-xs text-gray-400">{historico.quantidadeVendas} vendas</p>
+              <p className="text-xs text-muted-foreground">{historico.quantidadeVendas} vendas</p>
               <p className={`font-semibold ${historico.lucroFinal >= 0 ? "text-green-400" : "text-red-400"}`}>
                 {formatCurrency(historico.lucroFinal)}
               </p>
             </div>
             {expandido ? (
-              <ChevronUp className="h-4 w-4 text-gray-400" />
+              <ChevronUp className="h-4 w-4 text-muted-foreground" />
             ) : (
-              <ChevronDown className="h-4 w-4 text-gray-400" />
+              <ChevronDown className="h-4 w-4 text-muted-foreground" />
             )}
           </div>
         </div>
       </div>
 
       {expandido && (
-        <div className="border-t border-[#2d3748] p-3 space-y-3">
+        <div className="border-t border-white/10 p-3 space-y-3">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-            <div className="bg-[#1a2332] rounded p-2">
-              <p className="text-xs text-gray-400">Total Bruto</p>
-              <p className="font-semibold text-white">{formatCurrency(historico.totalVendas)}</p>
+            <div className="rounded-lg border border-white/5 bg-white/[0.04] p-2">
+              <p className="text-xs text-muted-foreground">Total Bruto</p>
+              <p className="font-semibold text-foreground">{formatCurrency(historico.totalVendas)}</p>
             </div>
-            <div className="bg-[#1a2332] rounded p-2">
-              <p className="text-xs text-gray-400">Total Líquido</p>
+            <div className="rounded-lg border border-white/5 bg-white/[0.04] p-2">
+              <p className="text-xs text-muted-foreground">Total Líquido</p>
               <p className="font-semibold text-blue-400">{formatCurrency(historico.totalVendas * 0.7)}</p>
             </div>
-            <div className="bg-[#1a2332] rounded p-2">
-              <p className="text-xs text-gray-400">Reinvestido</p>
+            <div className="rounded-lg border border-white/5 bg-white/[0.04] p-2">
+              <p className="text-xs text-muted-foreground">Reinvestido</p>
               <p className="font-semibold text-amber-400">{formatCurrency(historico.totalReinvestido)}</p>
             </div>
-            <div className="bg-[#1a2332] rounded p-2">
-              <p className="text-xs text-gray-400">Lucro Final</p>
+            <div className="rounded-lg border border-white/5 bg-white/[0.04] p-2">
+              <p className="text-xs text-muted-foreground">Lucro Final</p>
               <p className={`font-semibold ${historico.lucroFinal >= 0 ? "text-green-400" : "text-red-400"}`}>
                 {formatCurrency(historico.lucroFinal)}
               </p>
@@ -396,7 +396,7 @@ function HistoricoItem({ historico }: { historico: HistoricoOperacao }) {
           {/* Lista de vendas do histórico */}
           {historico.vendas.length > 0 && (
             <div>
-              <p className="text-xs text-gray-400 mb-2">Vendas ({historico.vendas.length})</p>
+              <p className="text-xs text-muted-foreground mb-2">Vendas ({historico.vendas.length})</p>
               <div className="space-y-1 max-h-40 overflow-y-auto">
                 {historico.vendas.map((venda) => (
                   <VendaItem key={venda.id} venda={venda} />
@@ -418,9 +418,9 @@ function VendaItem({ venda }: { venda: Venda }) {
   };
 
   return (
-    <div className="flex items-center justify-between p-2 bg-[#1a2332] rounded">
+    <div className="flex items-center justify-between p-2 rounded-lg border border-white/5 bg-white/[0.04]">
       <div className="flex-1 min-w-0">
-        <p className="text-sm text-white truncate">{venda.nomeCliente || "Sem nome"}</p>
+        <p className="text-sm text-foreground truncate">{venda.nomeCliente || "Sem nome"}</p>
         <div className="flex items-center gap-2">
           <span className={`text-xs px-1.5 py-0.5 rounded ${statusColors[venda.status]}`}>
             {venda.status}
@@ -437,9 +437,9 @@ function VendaItem({ venda }: { venda: Venda }) {
 
 function ReinvestimentoItem({ reinvestimento }: { reinvestimento: Reinvestimento }) {
   return (
-    <div className="flex items-center justify-between p-2 bg-[#1a2332] rounded">
+    <div className="flex items-center justify-between p-2 rounded-lg border border-white/5 bg-white/[0.04]">
       <div className="flex-1 min-w-0">
-        <p className="text-sm text-white truncate">{reinvestimento.descricao || "Sem descrição"}</p>
+        <p className="text-sm text-foreground truncate">{reinvestimento.descricao || "Sem descrição"}</p>
         {reinvestimento.observacoes && (
           <p className="text-xs text-gray-500 truncate">{reinvestimento.observacoes}</p>
         )}
@@ -568,11 +568,11 @@ export function OperacoesTab({
   return (
     <div className="space-y-6">
       {/* Header com filtro de data */}
-      <div className="bg-[#0ea5a5] rounded-lg p-4">
+      <div className="rounded-2xl bg-gradient-to-r from-teal-600 via-teal-500 to-emerald-600 p-5 shadow-lg shadow-teal-900/20">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <h2 className="text-xl font-bold text-white">Painel de Operações</h2>
-            <p className="text-white/80 text-sm">
+            <p className="text-sm text-white/85">
               {readOnly
                 ? "Visualização das operações da equipe (somente leitura)."
                 : "Acompanhe e controle as operações dos colaboradores."}
@@ -591,22 +591,22 @@ export function OperacoesTab({
       </div>
 
       {/* Painel de Lucro Semanal */}
-      <div className="bg-[#1a2332] rounded-lg border border-[#2d3748] p-4">
+      <div className="rounded-2xl border border-white/10 bg-card/60 shadow-lg p-4">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
             <TrendingUp className="h-5 w-5 text-green-400" />
-            <h3 className="text-lg font-semibold text-white">Lucro Semanal</h3>
+            <h3 className="text-lg font-semibold text-foreground">Lucro Semanal</h3>
           </div>
           <div className="flex items-center gap-2">
             <Button
               size="sm"
               variant="outline"
               onClick={() => setSemanaOffset(semanaOffset - 1)}
-              className="border-[#2d3748] text-gray-400 hover:bg-[#2d3748]"
+              className="border-white/10 text-muted-foreground hover:bg-white/[0.06]"
             >
               <ChevronLeft className="h-4 w-4" />
             </Button>
-            <span className="text-sm text-gray-400 min-w-[180px] text-center">
+            <span className="text-sm text-muted-foreground min-w-[180px] text-center">
               {format(inicioSemana, "dd/MM", { locale: ptBR })} - {format(fimSemana, "dd/MM/yyyy", { locale: ptBR })}
             </span>
             <Button
@@ -614,7 +614,7 @@ export function OperacoesTab({
               variant="outline"
               onClick={() => setSemanaOffset(semanaOffset + 1)}
               disabled={semanaOffset >= 0}
-              className="border-[#2d3748] text-gray-400 hover:bg-[#2d3748] disabled:opacity-50"
+              className="border-white/10 text-muted-foreground hover:bg-white/[0.06] disabled:opacity-50"
             >
               <ChevronRight className="h-4 w-4" />
             </Button>
@@ -623,16 +623,16 @@ export function OperacoesTab({
 
         {/* Totais da semana */}
         <div className="grid grid-cols-3 gap-4 mb-4">
-          <div className="bg-[#0f1419] rounded-lg p-3">
-            <p className="text-xs text-gray-400 mb-1">Total Vendas (Semana)</p>
+          <div className="bg-black/30 rounded-lg p-3">
+            <p className="text-xs text-muted-foreground mb-1">Total Vendas (Semana)</p>
             <p className="text-xl font-bold text-blue-400">{formatCurrency(totaisSemana.vendas)}</p>
           </div>
-          <div className="bg-[#0f1419] rounded-lg p-3">
-            <p className="text-xs text-gray-400 mb-1">Total Reinvestido</p>
+          <div className="bg-black/30 rounded-lg p-3">
+            <p className="text-xs text-muted-foreground mb-1">Total Reinvestido</p>
             <p className="text-xl font-bold text-amber-400">{formatCurrency(totaisSemana.reinvestido)}</p>
           </div>
           <div className={`rounded-lg p-3 ${totaisSemana.lucro >= 0 ? "bg-green-500/10" : "bg-red-500/10"}`}>
-            <p className="text-xs text-gray-400 mb-1">Lucro da Semana</p>
+            <p className="text-xs text-muted-foreground mb-1">Lucro da Semana</p>
             <p className={`text-xl font-bold ${totaisSemana.lucro >= 0 ? "text-green-400" : "text-red-400"}`}>
               {formatCurrency(totaisSemana.lucro)}
             </p>
@@ -643,7 +643,7 @@ export function OperacoesTab({
         <div className="h-64">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={dadosSemanais}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#2d3748" />
+              <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.08)" />
               <XAxis 
                 dataKey="dia" 
                 stroke="#94a3b8" 
@@ -656,9 +656,9 @@ export function OperacoesTab({
               />
               <Tooltip
                 contentStyle={{ 
-                  backgroundColor: '#1a2332', 
-                  border: '1px solid #2d3748',
-                  borderRadius: '8px'
+                  backgroundColor: '#18181b', 
+                  border: '1px solid rgba(255,255,255,0.1)',
+                  borderRadius: '12px'
                 }}
                 labelStyle={{ color: '#fff' }}
                 formatter={(value: number, name: string) => [
@@ -683,26 +683,26 @@ export function OperacoesTab({
 
       {/* Cards de resumo geral do dia */}
       <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-        <div className="bg-[#1a2332] rounded-lg p-4 border border-[#2d3748]">
-          <div className="flex items-center gap-2 text-gray-400 text-sm mb-2">
+        <div className="rounded-lg border border-white/5 bg-white/[0.04]-lg p-4 border border-white/10">
+          <div className="flex items-center gap-2 text-muted-foreground text-sm mb-2">
             <User className="h-4 w-4" />
             Operadores Ativos
           </div>
-          <p className="text-2xl font-bold text-white">{operadoresAtivos}</p>
+          <p className="text-2xl font-bold text-foreground">{operadoresAtivos}</p>
           <p className="text-xs text-gray-500">de {funcionarios.length} funcionários</p>
         </div>
 
-        <div className="bg-[#1a2332] rounded-lg p-4 border border-[#2d3748]">
-          <div className="flex items-center gap-2 text-gray-400 text-sm mb-2">
+        <div className="rounded-lg border border-white/5 bg-white/[0.04]-lg p-4 border border-white/10">
+          <div className="flex items-center gap-2 text-muted-foreground text-sm mb-2">
             <ShoppingCart className="h-4 w-4" />
             Total de Vendas
           </div>
-          <p className="text-2xl font-bold text-white">{totais.quantidadeVendas}</p>
+          <p className="text-2xl font-bold text-foreground">{totais.quantidadeVendas}</p>
           <p className="text-xs text-gray-500">vendas no dia</p>
         </div>
 
-        <div className="bg-[#1a2332] rounded-lg p-4 border border-[#2d3748]">
-          <div className="flex items-center gap-2 text-gray-400 text-sm mb-2">
+        <div className="rounded-lg border border-white/5 bg-white/[0.04]-lg p-4 border border-white/10">
+          <div className="flex items-center gap-2 text-muted-foreground text-sm mb-2">
             <DollarSign className="h-4 w-4" />
             Valor Bruto
           </div>
@@ -710,8 +710,8 @@ export function OperacoesTab({
           <p className="text-xs text-gray-500">líquido: {formatCurrency(totais.totalLiquido)}</p>
         </div>
 
-        <div className="bg-[#1a2332] rounded-lg p-4 border border-[#2d3748]">
-          <div className="flex items-center gap-2 text-gray-400 text-sm mb-2">
+        <div className="rounded-lg border border-white/5 bg-white/[0.04]-lg p-4 border border-white/10">
+          <div className="flex items-center gap-2 text-muted-foreground text-sm mb-2">
             <Repeat className="h-4 w-4" />
             Reinvestido
           </div>
@@ -720,7 +720,7 @@ export function OperacoesTab({
         </div>
 
         <div className={`rounded-lg p-4 border ${totais.lucroTotal >= 0 ? "bg-green-500/10 border-green-500/30" : "bg-red-500/10 border-red-500/30"}`}>
-          <div className="flex items-center gap-2 text-gray-400 text-sm mb-2">
+          <div className="flex items-center gap-2 text-muted-foreground text-sm mb-2">
             <TrendingUp className="h-4 w-4" />
             Lucro Total
           </div>
@@ -733,7 +733,7 @@ export function OperacoesTab({
 
       {/* Lista de operadores */}
       <div>
-        <h3 className="text-lg font-semibold text-white mb-4">Funcionários</h3>
+        <h3 className="text-lg font-semibold text-foreground mb-4">Funcionários</h3>
         <div className="space-y-3">
           {funcionarios.map((usuario) => (
             <OperadorCard

@@ -63,59 +63,62 @@ export function ReinvestimentosTab({
   };
 
   return (
-    <div className="space-y-6">
-      <div className="bg-[#1a2332] py-3 px-6 rounded-t-lg">
-        <h1 className="text-xl font-bold text-white text-center tracking-wide">
-          CONTROLE DE REINVESTIMENTOS
+    <div className="space-y-8">
+      <div className="rounded-2xl border border-white/[0.08] bg-gradient-to-br from-amber-500/10 via-card/60 to-card/40 p-6 shadow-xl sm:p-8">
+        <p className="text-center text-xs font-semibold uppercase tracking-[0.25em] text-amber-200/80">
+          Fluxo financeiro
+        </p>
+        <h1 className="mt-2 text-center text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+          Reinvestimentos
         </h1>
       </div>
 
-      <div className="bg-[#1a2332] rounded-lg overflow-hidden">
-        <div className="grid grid-cols-1 divide-y divide-[#2d3748] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-          <div className="p-4">
-            <p className="text-xs text-gray-400 uppercase tracking-wide mb-1">
-              TOTAL REINVESTIDO
+      <div className="overflow-hidden rounded-2xl border border-white/[0.08] bg-card/60 shadow-xl">
+        <div className="grid grid-cols-1 divide-y divide-white/10 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+          <div className="p-6">
+            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              Total reinvestido
             </p>
-            <p className="text-2xl font-bold text-white">
+            <p className="text-2xl font-semibold tabular-nums text-foreground sm:text-3xl">
               {formatCurrency(totalReinvestido)}
             </p>
           </div>
-          <div className="p-4">
-            <p className="text-xs text-gray-400 uppercase tracking-wide mb-1">
-              QTD. REINVESTIMENTOS
+          <div className="p-6">
+            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              Quantidade
             </p>
-            <p className="text-2xl font-bold text-white">
+            <p className="text-2xl font-semibold tabular-nums text-foreground sm:text-3xl">
               {quantidadeReinvestimentos}
             </p>
           </div>
-          <div className="p-4">
-            <p className="text-xs text-gray-400 uppercase tracking-wide mb-1">
-              MÉDIA REINVESTIDA
+          <div className="p-6">
+            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              Média
             </p>
-            <p className="text-2xl font-bold text-white">
+            <p className="text-2xl font-semibold tabular-nums text-amber-400 sm:text-3xl">
               {formatCurrency(mediaReinvestida)}
             </p>
           </div>
         </div>
       </div>
 
-      <p className="text-center text-red-400 text-sm px-2">
+      <p className="rounded-xl border border-white/10 bg-white/[0.02] px-4 py-3 text-center text-sm leading-relaxed text-muted-foreground">
         {readOnly
           ? "Visualização dos reinvestimentos — edição desativada para o seu perfil."
-          : "REGISTRE AQUI TODOS OS VALORES REINVESTIDOS • O LUCRO FINAL SERÁ CALCULADO AUTOMATICAMENTE"}
+          : "Registre cada valor reinvestido. O lucro final na aba Resumo é atualizado automaticamente."}
       </p>
 
-      <div className="bg-[#1a2332] rounded-lg overflow-hidden">
-        <div className="bg-[#0ea5a5] py-3 px-4">
-          <h2 className="text-white text-center font-semibold text-sm md:text-base">
-            REGISTRE AQUI CADA VALOR REINVESTIDO
+      <div className="overflow-hidden rounded-2xl border border-white/[0.08] bg-card/50 shadow-2xl shadow-black/40">
+        <div className="bg-gradient-to-r from-amber-600 via-orange-500 to-rose-600 px-4 py-4 sm:px-6">
+          <h2 className="text-center text-sm font-semibold tracking-wide text-white sm:text-base">
+            Lançamentos
           </h2>
         </div>
 
         <div className="hidden md:block overflow-x-auto">
           <table className="w-full min-w-[640px]">
             <thead>
-              <tr className="bg-[#1e293b] text-white text-xs">
+              <tr className="border-b border-white/10 bg-white/[0.04] text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                 <th className="px-3 py-2 text-left w-16">Nº</th>
                 <th className="px-3 py-2 text-left">Descrição</th>
                 <th className="px-3 py-2 text-left w-40">Valor Reinvestido</th>
@@ -128,9 +131,7 @@ export function ReinvestimentosTab({
               {reinvestimentos.map((reinvestimento, index) => (
                 <tr
                   key={reinvestimento.id}
-                  className={`${
-                    index % 2 === 0 ? "bg-[#0f1419]" : "bg-[#1a2332]"
-                  } text-white text-sm border-t border-[#2d3748]`}
+                  className={`${index % 2 === 0 ? "bg-transparent" : "bg-white/[0.02]"} border-t border-white/10 text-sm text-foreground`}
                 >
                   <td className="px-3 py-2 text-center">{index + 1}</td>
                   <td className="px-3 py-2">
@@ -223,7 +224,7 @@ export function ReinvestimentosTab({
             reinvestimentos.map((reinvestimento, index) => (
               <Card
                 key={reinvestimento.id}
-                className="border-[#2d3748] bg-[#0f1419] text-white"
+                className="border-white/10 bg-card/80 shadow-lg"
               >
                 <CardContent className="p-4 space-y-3">
                   <span className="text-xs text-gray-400">
@@ -311,10 +312,10 @@ export function ReinvestimentosTab({
           )}
         </div>
 
-        <div className="p-4 border-t border-[#2d3748] flex flex-col gap-2 sm:flex-row sm:items-center">
+        <div className="flex flex-col gap-3 border-t border-white/10 bg-black/20 p-5 sm:flex-row sm:items-center">
           <Button
             onClick={adicionarReinvestimento}
-            className="bg-[#0ea5a5] hover:bg-[#0d9494] text-white h-11 min-h-[44px] px-5 text-base disabled:opacity-50 disabled:cursor-not-allowed w-full sm:w-auto"
+            className="h-12 min-h-[48px] w-full rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 px-6 text-base font-semibold text-white shadow-lg shadow-amber-900/30 transition-all duration-200 hover:brightness-110 disabled:opacity-50 sm:w-auto"
             disabled={bloqueadoEdicao}
           >
             <Plus className="h-5 w-5 mr-2" />

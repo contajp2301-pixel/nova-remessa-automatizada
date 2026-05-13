@@ -97,73 +97,89 @@ export function AdminPanel({ dadosPorUsuario }: AdminPanelProps) {
   };
 
   return (
-    <div className="mb-6 space-y-4">
-      <div className="flex items-center gap-3 p-4 bg-gradient-to-r from-red-500/10 to-red-500/5 border border-red-500/20 rounded-lg">
-        <Eye className="h-6 w-6 text-red-400" />
+    <div className="mb-10 space-y-8">
+      <div className="flex flex-col gap-4 rounded-2xl border border-rose-500/25 bg-gradient-to-br from-rose-500/15 via-transparent to-transparent p-6 shadow-lg shadow-rose-950/20 sm:flex-row sm:items-center sm:gap-5 sm:p-7">
+        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-rose-500/20 ring-1 ring-inset ring-rose-400/30">
+          <Eye className="h-6 w-6 text-rose-300" />
+        </div>
         <div>
-          <h2 className="text-lg font-bold text-white">Painel do Administrador</h2>
-          <p className="text-sm text-gray-400">
-            Visualização de todas as operações do dia - {hojeFormatado}
+          <h2 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
+            Painel do administrador
+          </h2>
+          <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+            Operações do dia — {hojeFormatado}
           </p>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card className="bg-[#1a2332] border-[#2d3748]">
-          <CardContent className="p-4">
-            <div className="flex items-center gap-3">
-              <div className="p-2 bg-blue-500/20 rounded-lg">
-                <Users className="h-5 w-5 text-blue-400" />
-              </div>
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <Card className="border-white/[0.08] bg-card/70 shadow-xl transition-transform duration-200 hover:-translate-y-0.5">
+          <CardContent className="p-6">
+            <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-xs text-gray-400">Usuários Ativos Hoje</p>
-                <p className="text-2xl font-bold text-white">{operacoesHoje.length}</p>
+                <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                  Ativos hoje
+                </p>
+                <p className="mt-2 text-3xl font-semibold tabular-nums tracking-tight text-foreground">
+                  {operacoesHoje.length}
+                </p>
+              </div>
+              <div className="rounded-xl bg-primary/15 p-3 ring-1 ring-inset ring-primary/20">
+                <Users className="h-5 w-5 text-primary" />
               </div>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="bg-[#1a2332] border-[#2d3748]">
-          <CardContent className="p-4">
-            <div className="flex items-center gap-3">
-              <div className="p-2 bg-green-500/20 rounded-lg">
-                <ShoppingCart className="h-5 w-5 text-green-400" />
-              </div>
+        <Card className="border-white/[0.08] bg-card/70 shadow-xl transition-transform duration-200 hover:-translate-y-0.5">
+          <CardContent className="p-6">
+            <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-xs text-gray-400">Total Operações Hoje</p>
-                <p className="text-2xl font-bold text-white">{totalOperacoesDia}</p>
+                <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                  Lançamentos hoje
+                </p>
+                <p className="mt-2 text-3xl font-semibold tabular-nums tracking-tight text-foreground">
+                  {totalOperacoesDia}
+                </p>
+              </div>
+              <div className="rounded-xl bg-emerald-500/15 p-3 ring-1 ring-inset ring-emerald-400/20">
+                <ShoppingCart className="h-5 w-5 text-emerald-400" />
               </div>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="bg-[#1a2332] border-[#2d3748]">
-          <CardContent className="p-4">
-            <div className="flex items-center gap-3">
-              <div className="p-2 bg-emerald-500/20 rounded-lg">
-                <DollarSign className="h-5 w-5 text-emerald-400" />
-              </div>
+        <Card className="border-white/[0.08] bg-card/70 shadow-xl transition-transform duration-200 hover:-translate-y-0.5">
+          <CardContent className="p-6">
+            <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-xs text-gray-400">Total Vendas Hoje</p>
-                <p className="text-xl font-bold text-emerald-400">
+                <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                  Vendas hoje
+                </p>
+                <p className="mt-2 text-xl font-semibold tabular-nums tracking-tight text-emerald-400 sm:text-2xl">
                   {formatCurrency(totalVendasDia)}
                 </p>
               </div>
+              <div className="rounded-xl bg-emerald-500/15 p-3 ring-1 ring-inset ring-emerald-400/20">
+                <DollarSign className="h-5 w-5 text-emerald-400" />
+              </div>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="bg-[#1a2332] border-[#2d3748]">
-          <CardContent className="p-4">
-            <div className="flex items-center gap-3">
-              <div className="p-2 bg-amber-500/20 rounded-lg">
-                <TrendingDown className="h-5 w-5 text-amber-400" />
-              </div>
+        <Card className="border-white/[0.08] bg-card/70 shadow-xl transition-transform duration-200 hover:-translate-y-0.5">
+          <CardContent className="p-6">
+            <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-xs text-gray-400">Total Reinvestido Hoje</p>
-                <p className="text-xl font-bold text-amber-400">
+                <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                  Reinvestido hoje
+                </p>
+                <p className="mt-2 text-xl font-semibold tabular-nums tracking-tight text-amber-400 sm:text-2xl">
                   {formatCurrency(totalReinvestidoDia)}
                 </p>
+              </div>
+              <div className="rounded-xl bg-amber-500/15 p-3 ring-1 ring-inset ring-amber-400/25">
+                <TrendingDown className="h-5 w-5 text-amber-400" />
               </div>
             </div>
           </CardContent>
@@ -171,23 +187,23 @@ export function AdminPanel({ dadosPorUsuario }: AdminPanelProps) {
       </div>
 
       {operacoesHoje.length > 0 ? (
-        <Card className="bg-[#1a2332] border-[#2d3748]">
-          <CardHeader className="pb-3">
-            <CardTitle className="text-white flex items-center gap-2">
-              <Calendar className="h-5 w-5" />
-              Operações do Dia por Usuário
+        <Card className="border-white/[0.08] bg-card/60 shadow-2xl shadow-black/40">
+          <CardHeader className="border-b border-white/10 pb-4">
+            <CardTitle className="flex items-center gap-2 text-lg font-semibold text-foreground">
+              <Calendar className="h-5 w-5 text-primary" />
+              Por colaborador
             </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-4">
+          <CardContent className="space-y-5 pt-6">
             {operacoesHoje.map((op) => (
               <div
                 key={op.usuarioId}
-                className="p-4 bg-[#0f1419] rounded-lg border border-[#2d3748]"
+                className="rounded-2xl border border-white/[0.07] bg-black/25 p-5 shadow-inner transition-shadow duration-200 hover:shadow-lg hover:shadow-black/30"
               >
-                <div className="flex items-center justify-between mb-3">
+                <div className="mb-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                   <div className="flex items-center gap-3">
                     <div
-                      className={`w-8 h-8 rounded-full ${getCargoColor(op.cargo)} flex items-center justify-center text-white font-bold text-xs`}
+                      className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-sm font-bold text-white shadow-md ring-2 ring-white/10 ${getCargoColor(op.cargo)}`}
                     >
                       {op.usuario
                         .split(" ")
@@ -195,71 +211,73 @@ export function AdminPanel({ dadosPorUsuario }: AdminPanelProps) {
                         .join("")}
                     </div>
                     <div>
-                      <p className="text-white font-medium">{op.usuario}</p>
+                      <p className="font-medium text-foreground">{op.usuario}</p>
                       <Badge
                         variant="outline"
-                        className="text-xs border-[#2d3748] text-gray-400"
+                        className="mt-1 border-white/15 text-xs text-muted-foreground"
                       >
                         {getCargoLabel(op.cargo)}
                       </Badge>
                     </div>
                   </div>
-                  <div className="text-right">
-                    <p className="text-xs text-gray-400">Total do Dia</p>
-                    <p className="text-lg font-bold text-emerald-400">
+                  <div className="text-left sm:text-right">
+                    <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                      Saldo do dia
+                    </p>
+                    <p className="text-xl font-semibold tabular-nums text-emerald-400">
                       {formatCurrency(op.totalVendas - op.totalReinvestido)}
                     </p>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                   <div className="space-y-2">
-                    <p className="text-xs text-gray-400 font-medium">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                       Vendas ({op.vendas.length})
                     </p>
                     {op.vendas.length > 0 ? (
-                      <div className="space-y-1">
+                      <div className="space-y-2">
                         {op.vendas.map((venda) => (
                           <div
                             key={venda.id}
-                            className="flex justify-between text-sm p-2 bg-[#1a2332] rounded"
+                            className="flex items-center justify-between gap-3 rounded-xl border border-white/5 bg-white/[0.03] px-3 py-2.5 text-sm"
                           >
-                            <span className="text-gray-300 truncate max-w-[120px]">
+                            <span className="truncate text-muted-foreground">
                               {venda.nomeCliente || `Venda #${venda.id}`}
                             </span>
-                            <span className="text-green-400 font-medium">
+                            <span className="shrink-0 font-medium tabular-nums text-emerald-400">
                               {formatCurrency(venda.valorTotal)}
                             </span>
                           </div>
                         ))}
                       </div>
                     ) : (
-                      <p className="text-xs text-gray-500 italic">Nenhuma venda</p>
+                      <p className="text-xs italic text-muted-foreground">Nenhuma venda</p>
                     )}
                   </div>
 
                   <div className="space-y-2">
-                    <p className="text-xs text-gray-400 font-medium">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                       Reinvestimentos ({op.reinvestimentos.length})
                     </p>
                     {op.reinvestimentos.length > 0 ? (
-                      <div className="space-y-1">
+                      <div className="space-y-2">
                         {op.reinvestimentos.map((reinv) => (
                           <div
                             key={reinv.id}
-                            className="flex justify-between text-sm p-2 bg-[#1a2332] rounded"
+                            className="flex items-center justify-between gap-3 rounded-xl border border-white/5 bg-white/[0.03] px-3 py-2.5 text-sm"
                           >
-                            <span className="text-gray-300 truncate max-w-[120px]">
+                            <span className="truncate text-muted-foreground">
                               {reinv.descricao || `Reinv. #${reinv.id}`}
                             </span>
-                            <span className="text-amber-400 font-medium">
+                            <span className="shrink-0 font-medium tabular-nums text-amber-400">
                               {formatCurrency(reinv.valor)}
                             </span>
                           </div>
                         ))}
                       </div>
                     ) : (
-                      <p className="text-xs text-gray-500 italic">
+                      <p className="text-xs italic text-muted-foreground">
                         Nenhum reinvestimento
                       </p>
                     )}
@@ -270,12 +288,14 @@ export function AdminPanel({ dadosPorUsuario }: AdminPanelProps) {
           </CardContent>
         </Card>
       ) : (
-        <Card className="bg-[#1a2332] border-[#2d3748]">
-          <CardContent className="p-8 text-center">
-            <Calendar className="h-12 w-12 text-gray-600 mx-auto mb-3" />
-            <p className="text-gray-400">Nenhuma operação registrada hoje</p>
-            <p className="text-gray-500 text-sm">
-              As operações aparecerão aqui conforme forem sendo registradas
+        <Card className="border-dashed border-white/15 bg-card/40 shadow-xl">
+          <CardContent className="p-12 text-center">
+            <Calendar className="mx-auto mb-4 h-14 w-14 text-muted-foreground/40" />
+            <p className="text-base font-medium text-foreground">
+              Nenhuma operação hoje
+            </p>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Os lançamentos aparecerão aqui em tempo real.
             </p>
           </CardContent>
         </Card>

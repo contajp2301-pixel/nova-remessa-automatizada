@@ -49,7 +49,7 @@ export function NotificationsPanel({
         <Button
           variant="ghost"
           size="sm"
-          className="relative text-gray-400 hover:text-white hover:bg-[#2d3748]"
+          className="relative h-10 w-10 rounded-xl text-muted-foreground transition-colors duration-200 hover:bg-white/[0.06] hover:text-foreground"
         >
           <Bell className="h-5 w-5" />
           {naoLidas > 0 && (
@@ -60,14 +60,14 @@ export function NotificationsPanel({
         </Button>
       </PopoverTrigger>
       <PopoverContent
-        className="w-96 p-0 bg-[#1a2332] border-[#2d3748]"
+        className="w-[min(100vw-2rem,24rem)] overflow-hidden rounded-2xl border border-white/10 bg-popover/95 p-0 shadow-2xl backdrop-blur-xl"
         align="end"
       >
         {/* Header */}
-        <div className="flex items-center justify-between p-4 border-b border-[#2d3748]">
+        <div className="flex items-center justify-between border-b border-white/10 px-4 py-4">
           <div className="flex items-center gap-2">
-            <Bell className="h-5 w-5 text-blue-400" />
-            <h3 className="font-semibold text-white">Notificações</h3>
+            <Bell className="h-5 w-5 text-primary" />
+            <h3 className="font-semibold text-foreground">Notificações</h3>
             {naoLidas > 0 && (
               <Badge className="bg-red-500 text-white text-xs">{naoLidas}</Badge>
             )}
@@ -76,7 +76,7 @@ export function NotificationsPanel({
             <Button
               variant="ghost"
               size="sm"
-              className="text-xs text-blue-400 hover:text-blue-300 hover:bg-[#2d3748]"
+              className="text-xs text-primary hover:bg-white/[0.06] hover:text-primary"
               onClick={onMarcarTodasLidas}
             >
               <CheckCheck className="h-4 w-4 mr-1" />
@@ -91,8 +91,8 @@ export function NotificationsPanel({
             notificacoesOrdenadas.map((notif) => (
               <div
                 key={notif.id}
-                className={`p-4 border-b border-[#2d3748] transition-colors ${
-                  notif.lida ? "bg-[#1a2332]" : "bg-[#1e293b]"
+                className={`border-b border-white/10 p-4 transition-colors duration-200 ${
+                  notif.lida ? "bg-transparent" : "bg-white/[0.03]"
                 }`}
               >
                 <div className="flex items-start gap-3">
@@ -114,15 +114,15 @@ export function NotificationsPanel({
                       ) : (
                         <Square className="h-4 w-4 text-red-400" />
                       )}
-                      <span className="text-sm font-medium text-white truncate">
+                      <span className="truncate text-sm font-medium text-foreground">
                         {notif.usuarioNome}
                       </span>
                       {!notif.lida && (
-                        <span className="w-2 h-2 bg-blue-400 rounded-full" />
+                        <span className="h-2 w-2 rounded-full bg-primary shadow-[0_0_8px_rgba(99,102,241,0.8)]" />
                       )}
                     </div>
 
-                    <p className="text-sm text-gray-300 mb-2">
+                    <p className="mb-2 text-sm text-muted-foreground">
                       {notif.tipo === "inicio_operacoes"
                         ? "Iniciou as operações do dia"
                         : "Encerrou as operações do dia"}
@@ -130,27 +130,27 @@ export function NotificationsPanel({
 
                     {/* Detalhes do encerramento */}
                     {notif.tipo === "fim_operacoes" && (
-                      <div className="bg-[#0f1419] rounded-lg p-3 space-y-2">
+                      <div className="space-y-2 rounded-xl border border-white/10 bg-black/30 p-3">
                         <div className="flex justify-between text-xs">
-                          <span className="text-gray-400">Vendas realizadas:</span>
-                          <span className="text-white font-medium">
+                          <span className="text-muted-foreground">Vendas realizadas:</span>
+                          <span className="font-medium text-foreground">
                             {notif.quantidadeVendas || 0}
                           </span>
                         </div>
                         <div className="flex justify-between text-xs">
-                          <span className="text-gray-400">Total em vendas:</span>
+                          <span className="text-muted-foreground">Total em vendas:</span>
                           <span className="text-green-400 font-medium">
                             {formatCurrency(notif.totalVendas || 0)}
                           </span>
                         </div>
                         <div className="flex justify-between text-xs">
-                          <span className="text-gray-400">Reinvestimentos:</span>
+                          <span className="text-muted-foreground">Reinvestimentos:</span>
                           <span className="text-amber-400 font-medium">
                             {formatCurrency(notif.totalReinvestido || 0)}
                           </span>
                         </div>
-                        <div className="flex justify-between text-xs border-t border-[#2d3748] pt-2">
-                          <span className="text-gray-300 font-medium">Lucro final:</span>
+                        <div className="flex justify-between border-t border-white/10 pt-2 text-xs">
+                          <span className="font-medium text-foreground">Lucro final:</span>
                           <span
                             className={`font-bold ${
                               (notif.lucroFinal || 0) >= 0
@@ -165,7 +165,7 @@ export function NotificationsPanel({
                     )}
 
                     {/* Horário */}
-                    <div className="flex items-center gap-1 mt-2 text-xs text-gray-500">
+                    <div className="mt-2 flex items-center gap-1 text-xs text-muted-foreground">
                       <Clock className="h-3 w-3" />
                       {formatTime(notif.timestamp)}
                     </div>
@@ -176,7 +176,7 @@ export function NotificationsPanel({
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="text-gray-400 hover:text-white hover:bg-[#2d3748] p-1 h-auto"
+                      className="h-auto rounded-lg p-2 text-muted-foreground transition-colors hover:bg-white/[0.06] hover:text-foreground"
                       onClick={() => onMarcarLida(notif.id)}
                     >
                       <Check className="h-4 w-4" />
@@ -186,10 +186,10 @@ export function NotificationsPanel({
               </div>
             ))
           ) : (
-            <div className="p-8 text-center">
-              <Bell className="h-12 w-12 text-gray-600 mx-auto mb-3" />
-              <p className="text-gray-400">Nenhuma notificação</p>
-              <p className="text-gray-500 text-sm">
+            <div className="p-10 text-center">
+              <Bell className="mx-auto mb-3 h-12 w-12 text-muted-foreground/40" />
+              <p className="text-muted-foreground">Nenhuma notificação</p>
+              <p className="mt-1 text-sm text-muted-foreground/80">
                 As notificações aparecerão aqui
               </p>
             </div>

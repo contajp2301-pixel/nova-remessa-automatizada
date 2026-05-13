@@ -87,19 +87,21 @@ export function VendasTab({
   };
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="bg-[#1a2332] py-3 px-6 rounded-t-lg">
-        <h1 className="text-xl font-bold text-white text-center tracking-wide">
-          CONTROLE PROFISSIONAL DE VENDAS
+    <div className="space-y-8">
+      <div className="rounded-2xl border border-white/[0.08] bg-gradient-to-br from-card/90 via-card/50 to-primary/[0.07] p-6 shadow-xl sm:p-8">
+        <p className="text-center text-xs font-semibold uppercase tracking-[0.25em] text-muted-foreground">
+          Lançamentos
+        </p>
+        <h1 className="mt-2 text-center text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+          Controle de vendas
         </h1>
       </div>
 
       {/* Cards de Resumo */}
-      <div className="flex flex-col gap-4 lg:flex-row lg:flex-wrap">
-        <div className="min-w-0 flex-1 w-full">
-          <div className="bg-[#1a2332] rounded-lg overflow-hidden">
-            <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-7 divide-y divide-[#2d3748] sm:divide-y-0 xl:divide-x xl:divide-y-0">
+      <div className="flex flex-col gap-6 lg:flex-row lg:flex-wrap">
+        <div className="min-w-0 w-full flex-1">
+          <div className="overflow-hidden rounded-2xl border border-white/[0.08] bg-card/60 shadow-xl">
+            <div className="grid grid-cols-2 divide-y divide-white/10 sm:grid-cols-3 sm:divide-y-0 xl:grid-cols-7 xl:divide-x xl:divide-y-0 [&>*]:border-white/10 xl:[&>*]:border-y-0">
               <SummaryCard 
                 label="QUANTIDADE E TOTAL DE VENDAS" 
                 value={quantidadeVendas.toString()}
@@ -112,7 +114,7 @@ export function VendasTab({
               <SummaryCard 
                 label="VALOR DESCONTADO (30%)" 
                 value={formatCurrency(valorDescontado)}
-                valueColor="text-red-400"
+                valueColor="text-rose-400"
               />
               <SummaryCard 
                 label="VALOR FINAL APÓS DESCONTO" 
@@ -125,7 +127,7 @@ export function VendasTab({
               <SummaryCard 
                 label="LUCRO FINAL REAL" 
                 value={formatCurrency(lucroFinalReal)}
-                valueColor={lucroFinalReal >= 0 ? "text-green-400" : "text-red-400"}
+                valueColor={lucroFinalReal >= 0 ? "text-emerald-400" : "text-rose-400"}
               />
               <SummaryCard 
                 label="PORCENTAGEM REINVESTIDA" 
@@ -135,35 +137,34 @@ export function VendasTab({
           </div>
         </div>
 
-        {/* Mini painel Controle de Créditos */}
-        <div className="w-full lg:w-80 shrink-0">
-          <div className="bg-[#f5f5dc] rounded-lg p-4">
-          <h3 className="text-sm font-bold text-gray-800 text-center mb-2">
-            CONTROLE DE CRÉDITOS
+        <div className="w-full shrink-0 lg:w-80">
+          <div className="rounded-2xl border border-teal-500/20 bg-gradient-to-b from-teal-500/10 via-card/80 to-card/60 p-5 shadow-xl ring-1 ring-inset ring-white/5">
+          <h3 className="mb-4 text-center text-xs font-semibold uppercase tracking-widest text-teal-200/90">
+            Créditos
           </h3>
-          <div className="space-y-1">
-            <div className="flex justify-between items-center bg-[#87ceeb] px-3 py-1.5 rounded">
-              <span className="text-xs text-gray-800">TOTAL DE VENDAS</span>
-              <span className="text-sm font-bold text-gray-800">{quantidadeVendas}</span>
+          <div className="space-y-2">
+            <div className="flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3">
+              <span className="text-xs font-medium text-muted-foreground">Total de vendas</span>
+              <span className="text-sm font-semibold tabular-nums text-foreground">{quantidadeVendas}</span>
             </div>
-            <div className="flex justify-between items-center bg-[#87ceeb] px-3 py-1.5 rounded">
-              <span className="text-xs text-gray-800">CRÉDITOS USADOS (-10/venda)</span>
-              <span className="text-sm font-bold text-red-600">-{creditosUsados}</span>
+            <div className="flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3">
+              <span className="text-xs font-medium text-muted-foreground">Créditos usados (−10/venda)</span>
+              <span className="text-sm font-semibold tabular-nums text-rose-400">−{creditosUsados}</span>
             </div>
-            <div className="flex justify-between items-center bg-[#f0e68c] px-3 py-1.5 rounded">
-              <span className="text-xs text-gray-800">CRÉDITOS BASE</span>
+            <div className="flex items-center justify-between rounded-xl border border-amber-500/25 bg-amber-500/10 px-4 py-3">
+              <span className="text-xs font-medium text-amber-200/90">Créditos base</span>
               {editandoCreditos ? (
                 <div className="flex items-center gap-1">
                   <Input
                     type="number"
                     value={novoCredito}
                     onChange={(e) => setNovoCredito(e.target.value)}
-                    className="w-20 h-6 text-sm text-gray-800 bg-white border-gray-400"
+                    className="h-9 w-24 border-white/15 bg-black/30 text-sm text-foreground"
                   />
                   <Button
                     size="sm"
                     variant="ghost"
-                    className="h-6 w-6 p-0 text-green-600 hover:text-green-700 hover:bg-green-100"
+                    className="h-9 w-9 p-0 text-emerald-400 hover:bg-emerald-500/15 hover:text-emerald-300"
                     onClick={() => {
                       setCreditosBase(parseInt(novoCredito) || 0);
                       setEditandoCreditos(false);
@@ -174,7 +175,7 @@ export function VendasTab({
                   <Button
                     size="sm"
                     variant="ghost"
-                    className="h-6 w-6 p-0 text-red-600 hover:text-red-700 hover:bg-red-100"
+                    className="h-9 w-9 p-0 text-rose-400 hover:bg-rose-500/15"
                     onClick={() => {
                       setNovoCredito(creditosBase.toString());
                       setEditandoCreditos(false);
@@ -185,12 +186,12 @@ export function VendasTab({
                 </div>
               ) : (
                 <div className="flex items-center gap-1">
-                  <span className="text-sm font-bold text-gray-800">{creditosBase}</span>
+                  <span className="text-sm font-semibold tabular-nums text-foreground">{creditosBase}</span>
                   {!readOnly && (
                   <Button
                     size="sm"
                     variant="ghost"
-                    className="h-6 w-6 p-0 text-gray-600 hover:text-gray-800 hover:bg-gray-200"
+                    className="h-9 w-9 p-0 text-muted-foreground hover:bg-white/10 hover:text-foreground"
                     onClick={() => {
                       setNovoCredito(creditosBase.toString());
                       setEditandoCreditos(true);
@@ -202,35 +203,35 @@ export function VendasTab({
                 </div>
               )}
             </div>
-            <div className={`flex justify-between items-center px-3 py-1.5 rounded ${creditosDisponiveis >= 0 ? "bg-green-200" : "bg-red-200"}`}>
-              <span className="text-xs text-gray-800 font-semibold">CRÉDITOS DISPONÍVEIS</span>
-              <span className={`text-sm font-bold ${creditosDisponiveis >= 0 ? "text-green-700" : "text-red-700"}`}>
+            <div className={`flex items-center justify-between rounded-xl border px-4 py-3 ${creditosDisponiveis >= 0 ? "border-emerald-500/30 bg-emerald-500/10" : "border-rose-500/30 bg-rose-500/10"}`}>
+              <span className="text-xs font-semibold text-muted-foreground">Disponíveis</span>
+              <span className={`text-sm font-bold tabular-nums ${creditosDisponiveis >= 0 ? "text-emerald-400" : "text-rose-400"}`}>
                 {creditosDisponiveis}
               </span>
             </div>
           </div>
         </div>
+        </div>
       </div>
 
-      {/* Instrução */}
-      <p className="text-center text-red-400 text-sm px-2">
+      <p className="rounded-xl border border-white/10 bg-white/[0.02] px-4 py-3 text-center text-sm leading-relaxed text-muted-foreground">
         {readOnly
           ? "Visualização das vendas — edição desativada para o seu perfil."
-          : "PREENCHA ABAIXO CADA VENDA REALIZADA • DIGITE O VALOR DA VENDA NA COLUNA 'VALOR DA VENDA' • O CONTADOR DE VENDAS, TOTAL VENDIDO, DESCONTO DE 30% E LUCRO SERÃO ATUALIZADOS AUTOMATICAMENTE"}
+          : "Preencha cada venda abaixo. O valor na coluna «Valor da venda» alimenta totais, desconto de 30% e lucro em tempo real."}
       </p>
 
       {/* Tabela de Vendas — desktop */}
-      <div className="bg-[#1a2332] rounded-lg overflow-hidden">
-        <div className="bg-[#0ea5a5] py-3 px-4">
-          <h2 className="text-white text-center font-semibold text-sm md:text-base">
-            LANÇAMENTO DE VENDAS
+      <div className="overflow-hidden rounded-2xl border border-white/[0.08] bg-card/50 shadow-2xl shadow-black/40">
+        <div className="bg-gradient-to-r from-teal-600 via-teal-500 to-emerald-600 px-4 py-4 sm:px-6">
+          <h2 className="text-center text-sm font-semibold tracking-wide text-white sm:text-base">
+            Lançamento de vendas
           </h2>
         </div>
 
         <div className="hidden md:block overflow-x-auto">
           <table className="w-full min-w-[900px]">
             <thead>
-              <tr className="bg-[#1e293b] text-white text-xs">
+              <tr className="border-b border-white/10 bg-white/[0.04] text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                 <th className="px-2 py-2 text-left w-16">NÚMERO</th>
                 <th className="px-2 py-2 text-left">NOME DO CLIENTE / DESCRIÇÃO DA VENDA</th>
                 <th className="px-2 py-2 text-left w-36">VALOR TOTAL DA VENDA (R$)</th>
@@ -246,7 +247,7 @@ export function VendasTab({
               {vendas.map((venda, index) => (
                 <tr 
                   key={venda.id} 
-                  className={`${index % 2 === 0 ? "bg-[#0f1419]" : "bg-[#1a2332]"} text-white text-sm border-t border-[#2d3748]`}
+                  className={`${index % 2 === 0 ? "bg-transparent" : "bg-white/[0.02]"} text-sm text-foreground border-t border-white/10`}
                 >
                   <td className="px-2 py-2 text-center">{index + 1}</td>
                   <td className="px-2 py-2">
@@ -348,7 +349,7 @@ export function VendasTab({
             <p className="text-center text-gray-500 text-sm py-6">Nenhuma venda cadastrada.</p>
           ) : (
             vendas.map((venda, index) => (
-              <Card key={venda.id} className="border-[#2d3748] bg-[#0f1419] text-white">
+              <Card key={venda.id} className="border-white/10 bg-card/80 shadow-lg">
                 <CardContent className="p-4 space-y-3">
                   <div className="flex justify-between items-center">
                     <span className="text-xs text-gray-400">Venda #{index + 1}</span>
@@ -443,10 +444,10 @@ export function VendasTab({
           )}
         </div>
 
-        <div className="p-4 border-t border-[#2d3748] flex flex-col gap-2 sm:flex-row sm:items-center">
+        <div className="flex flex-col gap-3 border-t border-white/10 bg-black/20 p-5 sm:flex-row sm:items-center">
           <Button 
             onClick={adicionarVenda} 
-            className="bg-[#0ea5a5] hover:bg-[#0d9494] text-white h-11 min-h-[44px] px-5 text-base disabled:opacity-50 disabled:cursor-not-allowed w-full sm:w-auto"
+            className="h-12 min-h-[48px] w-full rounded-xl bg-gradient-to-r from-teal-500 to-emerald-600 px-6 text-base font-semibold text-white shadow-lg shadow-teal-900/30 transition-all duration-200 hover:brightness-110 disabled:opacity-50 sm:w-auto"
             disabled={bloqueadoEdicao}
           >
             <Plus className="h-5 w-5 mr-2" />
@@ -467,7 +468,7 @@ function SummaryCard({
   label, 
   value, 
   subValue,
-  valueColor = "text-white" 
+  valueColor = "text-foreground" 
 }: { 
   label: string; 
   value: string; 
@@ -475,12 +476,12 @@ function SummaryCard({
   valueColor?: string;
 }) {
   return (
-    <div className="p-3 text-center">
-      <p className="text-[10px] text-gray-400 uppercase tracking-wide mb-1 leading-tight">
+    <div className="p-4 text-center sm:p-5">
+      <p className="mb-2 text-[10px] font-semibold uppercase leading-snug tracking-wide text-muted-foreground sm:text-[11px]">
         {label}
       </p>
-      <p className={`text-lg font-bold ${valueColor}`}>{value}</p>
-      {subValue && <p className="text-sm text-gray-400">{subValue}</p>}
+      <p className={`text-base font-semibold tabular-nums sm:text-lg ${valueColor}`}>{value}</p>
+      {subValue && <p className="mt-1 text-xs text-muted-foreground sm:text-sm">{subValue}</p>}
     </div>
   );
 }

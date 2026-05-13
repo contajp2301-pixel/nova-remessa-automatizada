@@ -73,7 +73,7 @@ export function GerenciarEquipePanel() {
   };
 
   return (
-    <Card className="border-border/80 bg-card/80 shadow-lg backdrop-blur-sm">
+    <Card className="overflow-hidden border-white/[0.08] bg-card/60 shadow-2xl shadow-black/40 backdrop-blur-sm">
       <CardHeader className="space-y-1 border-b border-border pb-4">
         <CardTitle className="flex items-center gap-2 text-xl font-semibold tracking-tight">
           <Users className="h-5 w-5 text-primary" />
