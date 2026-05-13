@@ -42,7 +42,7 @@ export function permissoesPorCargo(cargo: Cargo): PermissoesUsuario {
     canViewPainelAdminResumo: isAdministrador,
     canViewAuditLogs: isAdministrador,
     canViewEquipeTab: isAdministrador || isGerente,
-    canViewNotificacoesEquipe: isAdministrador || isGerente,
+    canViewNotificacoesEquipe: isAdministrador,
     precisaFluxoOperacoesDia: isFuncionario,
   };
 }

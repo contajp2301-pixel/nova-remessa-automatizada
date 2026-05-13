@@ -20,6 +20,7 @@ export const runtime = "nodejs";
 const CLIENT_FORBIDDEN: ReadonlySet<ActivityAction> = new Set([
   "cadastro",
   "mudanca_cargo",
+  "operacao_equipe",
 ]);
 
 function clientIpFromHeaders(h: Headers): string | null {

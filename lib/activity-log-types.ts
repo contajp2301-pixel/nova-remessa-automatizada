@@ -17,7 +17,8 @@ export type ActivityAction =
   | "reinvestimento_alteracao"
   | "reinvestimento_exclusao"
   | "mudanca_cargo"
-  | "creditos_alterados";
+  | "creditos_alterados"
+  | "operacao_equipe";
 
 export interface ActivityLogEntry {
   id: string;
@@ -50,6 +51,7 @@ export const ACTIVITY_LOG_PRESET_PRINCIPAL: readonly ActivityAction[] = [
   "reinvestimento_alteracao",
   "reinvestimento_exclusao",
   "mudanca_cargo",
+  "operacao_equipe",
 ];
 
 export const ACTIVITY_ACTION_LABELS: Record<ActivityAction, string> = {
@@ -69,6 +71,7 @@ export const ACTIVITY_ACTION_LABELS: Record<ActivityAction, string> = {
   reinvestimento_exclusao: "Reinvestimento excluído",
   mudanca_cargo: "Mudança de cargo",
   creditos_alterados: "Créditos base alterados",
+  operacao_equipe: "Operações da equipe (início/fim)",
 };
 
 /** Ações que contam como “ativo hoje” (fuso America/Sao_Paulo). */
@@ -90,6 +93,7 @@ export const ACTIVITY_ACTIONS_ACTIVE_TODAY: ReadonlySet<ActivityAction> =
     "reinvestimento_exclusao",
     "mudanca_cargo",
     "creditos_alterados",
+    "operacao_equipe",
   ]);
 
 export function isActivityAction(v: unknown): v is ActivityAction {

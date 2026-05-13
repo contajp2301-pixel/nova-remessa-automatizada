@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { VendasTab } from "@/components/vendas-tab";
@@ -19,6 +19,7 @@ import { GerenciarEquipePanel } from "@/components/gerenciar-equipe-panel";
 import { AdminLogsPanel } from "@/components/admin-logs-panel";
 import { MobileWorkspaceDrawer } from "@/components/mobile-workspace-drawer";
 import type { Venda, Reinvestimento, DadosUsuario, Notificacao, StatusOperacao, HistoricoOperacao } from "@/lib/types";
+import { postLancamentosHub } from "@/lib/hub-sync-client";
 import { postUserActivity } from "@/lib/client-activity";
 import { format } from "date-fns";
 
@@ -36,7 +37,8 @@ function AppContent() {
   const [notificacoes, setNotificacoes] = useState<Notificacao[]>([]);
   const [statusOperacoes, setStatusOperacoes] = useState<Record<string, StatusOperacao>>({});
   const [historicoOperacoes, setHistoricoOperacoes] = useState<HistoricoOperacao[]>([]);
-  const [pushSubscription, setPushSubscription] = useState<PushSubscription | null>(null);
+  const firstHubPollRef = useRef(true);
+  const seenNotifIdsRef = useRef<Set<string>>(new Set());
 
   const hoje = format(new Date(), "yyyy-MM-dd");
 
@@ -87,6 +89,122 @@ function AppContent() {
       localStorage.setItem("historicoOperacoes", JSON.stringify(historicoOperacoes));
     }
   }, [historicoOperacoes]);
+
+  const dadosUsuarioSyncKey = useMemo(() => {
+    const id = usuario?.id;
+    if (!id) return "";
+    return JSON.stringify(dadosPorUsuario[id] ?? null);
+  }, [dadosPorUsuario, usuario?.id]);
+
+  const statusSyncPayload = useMemo((): Record<string, StatusOperacao> | null => {
+    const id = usuario?.id;
+    if (!id || !permissoes) return null;
+    if (permissoes.isAdministrador) return statusOperacoes;
+    const s = statusOperacoes[id];
+    return s ? { [id]: s } : null;
+  }, [statusOperacoes, usuario?.id, permissoes]);
+
+  const statusSyncKey = useMemo(() => JSON.stringify(statusSyncPayload), [statusSyncPayload]);
+
+  useEffect(() => {
+    if (!permissoes?.isAdministrador) return;
+    if (typeof window === "undefined" || !("Notification" in window)) return;
+    if (Notification.permission === "default") {
+      void Notification.requestPermission();
+    }
+  }, [permissoes?.isAdministrador]);
+
+  useEffect(() => {
+    const id = usuario?.id;
+    if (!id || !permissoes) return;
+    if (
+      !permissoes.canEditVendas &&
+      !permissoes.canEditReinvestimentos &&
+      !permissoes.canEditCreditosBase
+    ) {
+      return;
+    }
+    const slice = dadosPorUsuario[id];
+    if (!slice) return;
+    const t = setTimeout(() => {
+      void postLancamentosHub({ action: "mergeDados", dadosUsuario: slice });
+    }, 800);
+    return () => clearTimeout(t);
+  }, [dadosUsuarioSyncKey, usuario?.id, permissoes]);
+
+  useEffect(() => {
+    if (!usuario?.id || !permissoes) return;
+    if (statusSyncPayload == null || Object.keys(statusSyncPayload).length === 0) return;
+    const payload = statusSyncPayload;
+    const t = setTimeout(() => {
+      void postLancamentosHub({ action: "mergeStatus", statusOperacoes: payload });
+    }, 600);
+    return () => clearTimeout(t);
+  }, [statusSyncKey, usuario?.id, permissoes, statusSyncPayload]);
+
+  useEffect(() => {
+    if (!permissoes?.isAdministrador) {
+      firstHubPollRef.current = true;
+      seenNotifIdsRef.current = new Set();
+      return;
+    }
+    let cancelled = false;
+    const pull = async () => {
+      try {
+        const r = await fetch("/api/lancamentos/hub");
+        if (!r.ok || cancelled) return;
+        const hub = (await r.json()) as {
+          dadosPorUsuario?: Record<string, DadosUsuario>;
+          notificacoes?: Notificacao[];
+          statusOperacoes?: Record<string, StatusOperacao>;
+          historicoOperacoes?: HistoricoOperacao[];
+        };
+        if (cancelled) return;
+        setDadosPorUsuario(hub.dadosPorUsuario ?? {});
+        setNotificacoes(hub.notificacoes ?? []);
+        setStatusOperacoes(hub.statusOperacoes ?? {});
+        setHistoricoOperacoes(hub.historicoOperacoes ?? []);
+        const list = hub.notificacoes ?? [];
+        if (firstHubPollRef.current) {
+          firstHubPollRef.current = false;
+          seenNotifIdsRef.current = new Set(list.map((n) => n.id));
+        } else {
+          for (const n of list) {
+            if (n.lida) continue;
+            if (seenNotifIdsRef.current.has(n.id)) continue;
+            seenNotifIdsRef.current.add(n.id);
+            if (
+              typeof window !== "undefined" &&
+              "Notification" in window &&
+              Notification.permission === "granted"
+            ) {
+              const titulo =
+                n.tipo === "inicio_operacoes"
+                  ? "Operador iniciou operações"
+                  : "Operador encerrou operações";
+              const hora = new Date(n.timestamp).toLocaleTimeString("pt-BR", {
+                hour: "2-digit",
+                minute: "2-digit",
+                second: "2-digit",
+              });
+              new Notification(titulo, {
+                body: `${n.usuarioNome} · ${n.data} · ${hora}`,
+                tag: n.id,
+              });
+            }
+          }
+        }
+      } catch {
+        /* ignore */
+      }
+    };
+    void pull();
+    const interval = setInterval(pull, 4000);
+    return () => {
+      cancelled = true;
+      clearInterval(interval);
+    };
+  }, [permissoes?.isAdministrador]);
 
   const navItems = useMemo(() => {
     if (!permissoes) return [];
@@ -211,28 +329,6 @@ function AppContent() {
     });
   };
 
-  // Função para enviar push notification
-  const enviarPushNotification = async (title: string, body: string, tag: string) => {
-    if (!pushSubscription) return;
-    
-    try {
-      await fetch('/api/push/send', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          subscription: pushSubscription.toJSON(),
-          title,
-          body,
-          tag,
-          url: '/'
-        })
-      });
-    } catch (error) {
-      console.error('Erro ao enviar push notification:', error);
-    }
-  };
-
-  // Funções de operações
   const iniciarOperacoes = () => {
     const timestamp = new Date().toISOString();
     
@@ -258,13 +354,7 @@ function AppContent() {
         lida: false,
       };
       setNotificacoes((prev) => [novaNotificacao, ...prev]);
-      
-      // Enviar push notification
-      enviarPushNotification(
-        'Operações Iniciadas',
-        `${usuario.nome} iniciou as operações do dia.`,
-        'inicio-operacoes'
-      );
+      void postLancamentosHub({ action: "appendNotificacao", notificacao: novaNotificacao });
     }
 
     postUserActivity({
@@ -294,8 +384,9 @@ function AppContent() {
       quantidadeReinvestimentos: reinvestimentosHoje.length,
       lucroFinal,
     };
-    setHistoricoOperacoes((prev) => [...prev, novoHistorico]);
-    
+    setHistoricoOperacoes((prev) => [novoHistorico, ...prev]);
+    void postLancamentosHub({ action: "appendHistorico", historico: novoHistorico });
+
     setStatusOperacoes((prev) => ({
       ...prev,
       [usuario.id]: {
@@ -323,15 +414,7 @@ function AppContent() {
         lida: false,
       };
       setNotificacoes((prev) => [novaNotificacao, ...prev]);
-      
-      // Enviar push notification com resumo
-      const lucroFormatado = lucroFinal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-      const vendasFormatado = totalVendasDia.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-      enviarPushNotification(
-        'Operações Encerradas',
-        `${usuario.nome} encerrou o dia: ${vendasHoje.length} vendas (${vendasFormatado}) | Lucro: ${lucroFormatado}`,
-        'fim-operacoes'
-      );
+      void postLancamentosHub({ action: "appendNotificacao", notificacao: novaNotificacao });
     }
 
     postUserActivity({
@@ -372,6 +455,7 @@ function AppContent() {
       lida: false,
     };
     setNotificacoes((prev) => [novaNotificacao, ...prev]);
+    void postLancamentosHub({ action: "appendNotificacao", notificacao: novaNotificacao });
     postUserActivity({
       action: "inicio_operacoes_admin",
       subjectUserId: usuarioId,
@@ -409,8 +493,9 @@ function AppContent() {
       quantidadeReinvestimentos: reinvestimentosHojeUsuario.length,
       lucroFinal: lucroFinalUsuario,
     };
-    setHistoricoOperacoes((prev) => [...prev, novoHistorico]);
-    
+    setHistoricoOperacoes((prev) => [novoHistorico, ...prev]);
+    void postLancamentosHub({ action: "appendHistorico", historico: novoHistorico });
+
     setStatusOperacoes((prev) => ({
       ...prev,
       [usuarioId]: {
@@ -437,15 +522,7 @@ function AppContent() {
       lida: false,
     };
     setNotificacoes((prev) => [novaNotificacao, ...prev]);
-    
-    // Enviar push notification
-    const lucroFormatado = lucroFinalUsuario.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-    const vendasFormatado = totalVendasUsuario.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-    enviarPushNotification(
-      'Operações Encerradas',
-      `${usuarioNome} encerrou o dia: ${vendasHojeUsuario.length} vendas (${vendasFormatado}) | Lucro: ${lucroFormatado}`,
-      'fim-operacoes'
-    );
+    void postLancamentosHub({ action: "appendNotificacao", notificacao: novaNotificacao });
 
     postUserActivity({
       action: "fim_operacoes_admin",
@@ -464,15 +541,21 @@ function AppContent() {
     });
   };
 
-  // Funções de notificações
+  // Funções de notificações (hub persiste leituras para o painel admin)
   const marcarLida = (id: string) => {
     setNotificacoes((prev) =>
       prev.map((n) => (n.id === id ? { ...n, lida: true } : n))
     );
+    if (permissoes?.isAdministrador) {
+      void postLancamentosHub({ action: "marcarNotificacaoLida", notificacaoId: id });
+    }
   };
 
   const marcarTodasLidas = () => {
     setNotificacoes((prev) => prev.map((n) => ({ ...n, lida: true })));
+    if (permissoes?.isAdministrador) {
+      void postLancamentosHub({ action: "marcarTodasNotificacoesLidas" });
+    }
   };
 
   // Cálculos
@@ -500,10 +583,7 @@ function AppContent() {
       )}
       {p.canViewNotificacoesEquipe && (
         <>
-          <PushNotificationSettings
-            usuario={usuario}
-            onSubscriptionChange={setPushSubscription}
-          />
+          <PushNotificationSettings usuario={usuario} />
           <NotificationsPanel
             notificacoes={notificacoes}
             onMarcarLida={marcarLida}
