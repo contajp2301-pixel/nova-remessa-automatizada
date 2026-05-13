@@ -1,4 +1,16 @@
-export type Cargo = "administrador" | "moderador" | "funcionario";
+export type Cargo =
+  | "administrador"
+  | "gerente"
+  | "funcionario"
+  | "visualizador";
+
+/** Lista ordenada para selects e validação. */
+export const CARGOS_ORDEM: Cargo[] = [
+  "administrador",
+  "gerente",
+  "funcionario",
+  "visualizador",
+];
 
 export interface Usuario {
   id: string;

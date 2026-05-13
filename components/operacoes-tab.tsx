@@ -55,6 +55,8 @@ interface OperacoesTabProps {
   historicoOperacoes: HistoricoOperacao[];
   onIniciarOperacoes: (usuarioId: string, usuarioNome: string) => void;
   onEncerrarOperacoes: (usuarioId: string, usuarioNome: string) => void;
+  /** Gerentes e outros perfis podem apenas acompanhar. */
+  readOnly?: boolean;
 }
 
 interface OperadorCardProps {
@@ -65,6 +67,7 @@ interface OperadorCardProps {
   dataFiltro: string;
   onIniciarOperacoes: () => void;
   onEncerrarOperacoes: () => void;
+  readOnly?: boolean;
 }
 
 function OperadorCard({ 
@@ -74,7 +77,8 @@ function OperadorCard({
   historicoUsuario,
   dataFiltro,
   onIniciarOperacoes,
-  onEncerrarOperacoes
+  onEncerrarOperacoes,
+  readOnly = false,
 }: OperadorCardProps) {
   const [expandido, setExpandido] = useState(false);
   const [mostrarHistorico, setMostrarHistorico] = useState(false);
@@ -153,33 +157,35 @@ function OperadorCard({
             </div>
 
             {/* Botões de controle */}
-            <div className="flex items-center gap-2">
-              {!operacoesAtivas ? (
-                <Button
-                  size="sm"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onIniciarOperacoes();
-                  }}
-                  className="bg-green-600 hover:bg-green-700 text-white"
-                >
-                  <PlayCircle className="h-4 w-4 mr-1" />
-                  Iniciar Vendas
-                </Button>
-              ) : (
-                <Button
-                  size="sm"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onEncerrarOperacoes();
-                  }}
-                  className="bg-red-600 hover:bg-red-700 text-white"
-                >
-                  <StopCircle className="h-4 w-4 mr-1" />
-                  Encerrar Vendas
-                </Button>
-              )}
-            </div>
+            {!readOnly && (
+              <div className="flex items-center gap-2">
+                {!operacoesAtivas ? (
+                  <Button
+                    size="sm"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onIniciarOperacoes();
+                    }}
+                    className="bg-green-600 hover:bg-green-700 text-white min-h-10 px-3"
+                  >
+                    <PlayCircle className="h-4 w-4 mr-1" />
+                    Iniciar Vendas
+                  </Button>
+                ) : (
+                  <Button
+                    size="sm"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onEncerrarOperacoes();
+                    }}
+                    className="bg-red-600 hover:bg-red-700 text-white min-h-10 px-3"
+                  >
+                    <StopCircle className="h-4 w-4 mr-1" />
+                    Encerrar Vendas
+                  </Button>
+                )}
+              </div>
+            )}
 
             <button 
               onClick={() => setExpandido(!expandido)}
@@ -450,7 +456,8 @@ export function OperacoesTab({
   statusOperacoes, 
   historicoOperacoes,
   onIniciarOperacoes,
-  onEncerrarOperacoes
+  onEncerrarOperacoes,
+  readOnly = false,
 }: OperacoesTabProps) {
   const [dataFiltro, setDataFiltro] = useState(format(new Date(), "yyyy-MM-dd"));
   const [semanaOffset, setSemanaOffset] = useState(0);
@@ -565,7 +572,11 @@ export function OperacoesTab({
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <h2 className="text-xl font-bold text-white">Painel de Operações</h2>
-            <p className="text-white/80 text-sm">Acompanhe todas as operações dos funcionários</p>
+            <p className="text-white/80 text-sm">
+              {readOnly
+                ? "Visualização das operações da equipe (somente leitura)."
+                : "Acompanhe e controle as operações dos colaboradores."}
+            </p>
           </div>
           <div className="flex items-center gap-3">
             <Calendar className="h-5 w-5 text-white" />
@@ -734,6 +745,7 @@ export function OperacoesTab({
               dataFiltro={dataFiltro}
               onIniciarOperacoes={() => onIniciarOperacoes(usuario.id, usuario.nome)}
               onEncerrarOperacoes={() => onEncerrarOperacoes(usuario.id, usuario.nome)}
+              readOnly={readOnly}
             />
           ))}
         </div>

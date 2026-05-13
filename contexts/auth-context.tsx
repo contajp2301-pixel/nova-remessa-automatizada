@@ -8,13 +8,19 @@ import {
 } from "react";
 import { useSession, signOut } from "next-auth/react";
 import type { Usuario, Cargo } from "@/lib/types";
+import { permissoesPorCargo, type PermissoesUsuario } from "@/lib/permissions";
+import { normalizeCargo } from "@/lib/cargo-utils";
+import { cargoLabel, cargoBadgeClass } from "@/lib/cargo-utils";
 
 interface AuthContextType {
   usuario: Usuario | null;
-  /** Estado da sessão Auth.js (útil para loading no cliente) */
   sessionStatus: "loading" | "authenticated" | "unauthenticated";
   logout: () => void;
+  cargo: Cargo | null;
+  permissoes: PermissoesUsuario | null;
+  /** @deprecated use permissoes.isAdministrador */
   isAdmin: boolean;
+  /** @deprecated use permissoes.canViewNotificacoesEquipe */
   isModerador: boolean;
 }
 
@@ -40,22 +46,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!id) return null;
     const nome = u.name?.trim() || u.email?.split("@")[0] || "Usuário";
     const email = u.email ?? "";
+    const cargo = normalizeCargo(u.cargo as string | undefined);
     return {
       id,
       nome,
       email,
-      cargo: u.cargo ?? "funcionario",
+      cargo,
       avatar: initialsFromName(nome),
       imagemUrl: u.image,
     };
   }, [session, status]);
 
+  const cargo = usuario?.cargo ?? null;
+  const permissoes = cargo ? permissoesPorCargo(cargo) : null;
+
   const logout = () => {
     signOut({ callbackUrl: "/login" });
   };
 
-  const isAdmin = usuario?.cargo === "administrador";
-  const isModerador = usuario?.cargo === "moderador" || isAdmin;
+  const isAdmin = permissoes?.isAdministrador ?? false;
+  const isModerador = permissoes?.canViewNotificacoesEquipe ?? false;
 
   return (
     <AuthContext.Provider
@@ -63,6 +73,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         usuario,
         sessionStatus: status,
         logout,
+        cargo,
+        permissoes,
         isAdmin,
         isModerador,
       }}
@@ -80,20 +92,12 @@ export function useAuth() {
   return context;
 }
 
+/** @deprecated use cargoLabel from @/lib/cargo-utils */
 export function getCargoLabel(cargo: Cargo): string {
-  const labels: Record<Cargo, string> = {
-    administrador: "Administrador",
-    moderador: "Moderador",
-    funcionario: "Funcionário",
-  };
-  return labels[cargo];
+  return cargoLabel(cargo);
 }
 
+/** @deprecated use cargoBadgeClass from @/lib/cargo-utils */
 export function getCargoColor(cargo: Cargo): string {
-  const colors: Record<Cargo, string> = {
-    administrador: "bg-red-500",
-    moderador: "bg-amber-500",
-    funcionario: "bg-blue-500",
-  };
-  return colors[cargo];
+  return cargoBadgeClass(cargo);
 }
