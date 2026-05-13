@@ -33,34 +33,32 @@ export function DashboardNav({ items, active, onSelect }: DashboardNavProps) {
   return (
     <>
       {/* Desktop / tablet: tabs horizontais */}
-      <div className="hidden md:block mb-6">
-        <TabsList
-          className={cn(
-            "grid h-auto w-full gap-1 rounded-xl border border-border/60 bg-card/90 p-1.5 shadow-inner backdrop-blur-sm",
-            cols <= 3 && "grid-cols-3",
-            cols === 4 && "grid-cols-4",
-            cols >= 5 && "grid-cols-5"
-          )}
-        >
-          {visible.map((item) => (
-            <TabsTrigger
-              key={item.value}
-              value={item.value}
-              className={cn(
-                "rounded-lg px-3 py-2.5 text-sm font-medium text-muted-foreground transition-all data-[state=active]:shadow-md",
-                item.accent
-                  ? "data-[state=active]:bg-teal-600 data-[state=active]:text-white"
-                  : "data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
-              )}
-            >
-              <span className="flex items-center justify-center gap-2">
-                <item.icon className="h-4 w-4 shrink-0 opacity-90" />
-                <span className="truncate">{item.label}</span>
-              </span>
-            </TabsTrigger>
-          ))}
-        </TabsList>
-      </div>
+      <TabsList
+        className={cn(
+          "hidden h-auto w-full gap-1 rounded-xl border border-border/60 bg-card/90 p-1.5 shadow-inner backdrop-blur-sm md:grid mb-6",
+          cols <= 3 && "grid-cols-3",
+          cols === 4 && "grid-cols-4",
+          cols >= 5 && "grid-cols-5"
+        )}
+      >
+        {visible.map((item) => (
+          <TabsTrigger
+            key={item.value}
+            value={item.value}
+            className={cn(
+              "rounded-lg px-3 py-2.5 text-sm font-medium text-muted-foreground transition-all data-[state=active]:shadow-md",
+              item.accent
+                ? "data-[state=active]:bg-teal-600 data-[state=active]:text-white"
+                : "data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
+            )}
+          >
+            <span className="flex items-center justify-center gap-2">
+              <item.icon className="h-4 w-4 shrink-0 opacity-90" />
+              <span className="truncate">{item.label}</span>
+            </span>
+          </TabsTrigger>
+        ))}
+      </TabsList>
 
       {/* Mobile: navegação inferior */}
       <nav

@@ -58,14 +58,14 @@ export function OperationsControl({
   return (
     <>
       {operacoesAtivas ? (
-        <div className="flex items-center gap-3">
+        <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center">
           {/* Indicador de operações ativas */}
-          <div className="flex items-center gap-2 px-3 py-1.5 bg-green-500/10 border border-green-500/30 rounded-lg">
+          <div className="flex flex-wrap items-center gap-2 rounded-lg border border-green-500/30 bg-green-500/10 px-3 py-2">
             <span className="relative flex h-2 w-2">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
               <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
             </span>
-            <span className="text-sm text-green-400 font-medium">Operações Ativas</span>
+            <span className="text-sm font-medium text-green-400">Operações ativas</span>
             {inicioTimestamp && (
               <span className="text-xs text-green-400/70">
                 desde {format(new Date(inicioTimestamp), "HH:mm", { locale: ptBR })}
@@ -73,22 +73,23 @@ export function OperationsControl({
             )}
           </div>
 
-          {/* Botão de encerrar */}
           <Button
             onClick={handleEncerrar}
-            className="bg-red-500 hover:bg-red-600 text-white gap-2"
+            size="lg"
+            className="min-h-[48px] w-full gap-2 bg-red-500 text-white hover:bg-red-600 sm:w-auto"
           >
-            <Square className="h-4 w-4" />
-            Encerrar Operações
+            <Square className="h-5 w-5" />
+            Encerrar operações
           </Button>
         </div>
       ) : (
         <Button
           onClick={onIniciarOperacoes}
-          className="bg-green-500 hover:bg-green-600 text-white gap-2"
+          size="lg"
+          className="min-h-[48px] w-full gap-2 bg-green-500 text-white hover:bg-green-600 sm:w-auto"
         >
-          <Play className="h-4 w-4" />
-          Iniciar Operações
+          <Play className="h-5 w-5" />
+          Iniciar operações
         </Button>
       )}
 

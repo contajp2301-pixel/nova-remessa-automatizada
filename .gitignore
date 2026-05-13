@@ -14,3 +14,6 @@ node_modules
 .next/
 .DS_Store
 .vercel
+
+# Dados locais de membros (dev sem Netlify Blobs)
+data/membros-state.json

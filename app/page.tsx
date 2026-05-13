@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { VendasTab } from "@/components/vendas-tab";
 import { ReinvestimentosTab } from "@/components/reinvestimentos-tab";
 import { ResumoLucroTab } from "@/components/resumo-lucro-tab";
@@ -14,12 +14,15 @@ import { OperationsControl } from "@/components/operations-control";
 import { AuthProvider, useAuth } from "@/contexts/auth-context";
 import { PushNotificationSettings } from "@/components/push-notification-settings";
 import { Spinner } from "@/components/ui/spinner";
+import { DashboardNav, dashboardNavItems } from "@/components/dashboard-nav";
+import { GerenciarEquipePanel } from "@/components/gerenciar-equipe-panel";
 import type { Venda, Reinvestimento, DadosUsuario, Notificacao, StatusOperacao, HistoricoOperacao } from "@/lib/types";
 import { format } from "date-fns";
 
 function AppContent() {
   const router = useRouter();
-  const { usuario, isAdmin, sessionStatus } = useAuth();
+  const { usuario, sessionStatus, permissoes } = useAuth();
+  const [tab, setTab] = useState("vendas");
 
   useEffect(() => {
     if (sessionStatus === "unauthenticated") {
@@ -81,6 +84,26 @@ function AppContent() {
       localStorage.setItem("historicoOperacoes", JSON.stringify(historicoOperacoes));
     }
   }, [historicoOperacoes]);
+
+  const navItems = useMemo(() => {
+    if (!permissoes) return [];
+    const defs = dashboardNavItems();
+    return defs.map((d) => ({
+      ...d,
+      show:
+        d.value === "vendas" ||
+        d.value === "reinvestimentos" ||
+        d.value === "resumo" ||
+        (d.value === "operacoes" && permissoes.canViewOperacoesTab) ||
+        (d.value === "membros" && permissoes.canManageMembros),
+    }));
+  }, [permissoes]);
+
+  useEffect(() => {
+    if (!permissoes) return;
+    if (tab === "operacoes" && !permissoes.canViewOperacoesTab) setTab("vendas");
+    if (tab === "membros" && !permissoes.canManageMembros) setTab("vendas");
+  }, [tab, permissoes]);
 
   if (sessionStatus === "loading") {
     return (
@@ -409,137 +432,135 @@ function AppContent() {
   // Verificar se o funcionário precisa iniciar operações
   const isFuncionario = usuario.cargo === "funcionario";
   const precisaIniciarOperacoes = isFuncionario && !operacoesAtivas;
+  const p = permissoes!;
 
   return (
-    <main className="min-h-screen bg-[#0f1419] text-white p-4 md:p-6">
-      <div className="max-w-[1400px] mx-auto">
-        {/* Header com notificações */}
-        <div className="flex items-center justify-between mb-6">
-          <div className="flex-1">
-            <UserHeader />
-          </div>
-          
-          {/* Controles do lado direito */}
-          <div className="flex items-center gap-3">
-            {/* Botão de operações (apenas para funcionários) */}
-            {isFuncionario && (
-              <OperationsControl
-                operacoesAtivas={operacoesAtivas}
-                inicioTimestamp={statusAtual?.inicioTimestamp}
-                totalVendasDia={totalVendasDia}
-                quantidadeVendasDia={vendasHoje.length}
-                totalReinvestidoDia={totalReinvestidoDia}
-                onIniciarOperacoes={iniciarOperacoes}
-                onEncerrarOperacoes={encerrarOperacoes}
-              />
-            )}
-            
-            {/* Painel de notificações (apenas para admin/moderador) */}
-            {(isAdmin || usuario.cargo === "moderador") && (
-              <>
-                <PushNotificationSettings 
-                  usuario={usuario}
-                  onSubscriptionChange={setPushSubscription}
+    <main className="min-h-screen bg-background text-foreground antialiased pb-24 md:pb-10">
+      <div className="mx-auto max-w-[1400px] px-3 pt-4 sm:px-5 sm:pt-6 md:px-6">
+        <header className="mb-6 rounded-2xl border border-border/70 bg-card/50 p-4 shadow-lg shadow-black/20 backdrop-blur-md md:p-6">
+          <div className="flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
+            <div className="min-w-0 flex-1">
+              <UserHeader />
+            </div>
+            <div className="flex flex-shrink-0 flex-wrap items-stretch justify-stretch gap-2 sm:justify-end sm:gap-3 md:items-center">
+              {isFuncionario && (
+                <OperationsControl
+                  operacoesAtivas={operacoesAtivas}
+                  inicioTimestamp={statusAtual?.inicioTimestamp}
+                  totalVendasDia={totalVendasDia}
+                  quantidadeVendasDia={vendasHoje.length}
+                  totalReinvestidoDia={totalReinvestidoDia}
+                  onIniciarOperacoes={iniciarOperacoes}
+                  onEncerrarOperacoes={encerrarOperacoes}
                 />
-                <NotificationsPanel
-                  notificacoes={notificacoes}
-                  onMarcarLida={marcarLida}
-                  onMarcarTodasLidas={marcarTodasLidas}
-                />
-              </>
-            )}
+              )}
+              {p.canViewNotificacoesEquipe && (
+                <>
+                  <PushNotificationSettings
+                    usuario={usuario}
+                    onSubscriptionChange={setPushSubscription}
+                  />
+                  <NotificationsPanel
+                    notificacoes={notificacoes}
+                    onMarcarLida={marcarLida}
+                    onMarcarTodasLidas={marcarTodasLidas}
+                  />
+                </>
+              )}
+            </div>
           </div>
-        </div>
-        
-        {/* Painel Admin - só aparece para administradores */}
-        {isAdmin && <AdminPanel dadosPorUsuario={dadosPorUsuario} />}
+        </header>
 
-        {/* Aviso para funcionários que não iniciaram operações */}
+        {p.canViewPainelAdminResumo && (
+          <AdminPanel dadosPorUsuario={dadosPorUsuario} />
+        )}
+
         {precisaIniciarOperacoes && (
-          <div className="mb-6 p-4 bg-amber-500/10 border border-amber-500/30 rounded-lg">
-            <div className="flex items-center gap-3">
-              <div className="p-2 bg-amber-500/20 rounded-lg">
-                <svg className="h-6 w-6 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          <div className="mb-6 rounded-xl border border-amber-500/35 bg-amber-500/10 p-4 md:p-5">
+            <div className="flex items-start gap-3">
+              <div className="rounded-lg bg-amber-500/20 p-2">
+                <svg
+                  className="h-6 w-6 text-amber-400"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+                  />
                 </svg>
               </div>
               <div>
-                <h3 className="text-amber-400 font-semibold">Operações não iniciadas</h3>
-                <p className="text-amber-400/70 text-sm">
-                  Clique em &quot;Iniciar Operações&quot; para começar a registrar suas vendas e reinvestimentos do dia.
+                <h3 className="font-semibold text-amber-400">
+                  Operações não iniciadas
+                </h3>
+                <p className="text-sm text-amber-400/80">
+                  Clique em &quot;Iniciar Operações&quot; para começar a registrar
+                  suas vendas e reinvestimentos do dia.
                 </p>
               </div>
             </div>
           </div>
         )}
 
-        <Tabs defaultValue="vendas" className="w-full">
-          <TabsList className={`grid w-full ${isAdmin ? "grid-cols-4" : "grid-cols-3"} bg-[#1a2332] rounded-lg p-1 mb-6`}>
-            <TabsTrigger 
-              value="vendas" 
-              className="data-[state=active]:bg-[#3b82f6] data-[state=active]:text-white text-gray-400 rounded-md transition-all"
-            >
-              Vendas
-            </TabsTrigger>
-            <TabsTrigger 
-              value="reinvestimentos"
-              className="data-[state=active]:bg-[#3b82f6] data-[state=active]:text-white text-gray-400 rounded-md transition-all"
-            >
-              Reinvestimentos
-            </TabsTrigger>
-            <TabsTrigger 
-              value="resumo"
-              className="data-[state=active]:bg-[#3b82f6] data-[state=active]:text-white text-gray-400 rounded-md transition-all"
-            >
-              Resumo de Lucro
-            </TabsTrigger>
-            {isAdmin && (
-              <TabsTrigger 
-                value="operacoes"
-                className="data-[state=active]:bg-[#0ea5a5] data-[state=active]:text-white text-gray-400 rounded-md transition-all"
-              >
-                Operações
-              </TabsTrigger>
-            )}
-          </TabsList>
+        <Tabs value={tab} onValueChange={setTab} className="w-full">
+          <DashboardNav items={navItems} active={tab} onSelect={setTab} />
 
-          <TabsContent value="vendas" className="mt-0">
-            <VendasTab 
-              vendas={vendas} 
-              setVendas={setVendas} 
+          <TabsContent value="vendas" className="mt-4 focus-visible:outline-none md:mt-6">
+            <VendasTab
+              vendas={vendas}
+              setVendas={setVendas}
               totalReinvestido={totalReinvestido}
               creditosBase={creditosBase}
               setCreditosBase={setCreditosBase}
               creditosUsados={creditosUsados}
               creditosDisponiveis={creditosDisponiveis}
               disabled={precisaIniciarOperacoes}
+              readOnly={!p.canEditVendas}
             />
           </TabsContent>
 
-          <TabsContent value="reinvestimentos" className="mt-0">
-            <ReinvestimentosTab 
-              reinvestimentos={reinvestimentos} 
+          <TabsContent
+            value="reinvestimentos"
+            className="mt-4 focus-visible:outline-none md:mt-6"
+          >
+            <ReinvestimentosTab
+              reinvestimentos={reinvestimentos}
               setReinvestimentos={setReinvestimentos}
               disabled={precisaIniciarOperacoes}
+              readOnly={!p.canEditReinvestimentos}
             />
           </TabsContent>
 
-          <TabsContent value="resumo" className="mt-0">
-            <ResumoLucroTab 
-              vendas={vendas} 
-              reinvestimentos={reinvestimentos} 
-            />
+          <TabsContent value="resumo" className="mt-4 focus-visible:outline-none md:mt-6">
+            <ResumoLucroTab vendas={vendas} reinvestimentos={reinvestimentos} />
           </TabsContent>
 
-          {isAdmin && (
-            <TabsContent value="operacoes" className="mt-0">
-              <OperacoesTab 
+          {p.canViewOperacoesTab && (
+            <TabsContent
+              value="operacoes"
+              className="mt-4 focus-visible:outline-none md:mt-6"
+            >
+              <OperacoesTab
                 dadosPorUsuario={dadosPorUsuario}
                 statusOperacoes={statusOperacoes}
                 historicoOperacoes={historicoOperacoes}
                 onIniciarOperacoes={iniciarOperacoesAdmin}
                 onEncerrarOperacoes={encerrarOperacoesAdmin}
+                readOnly={!p.canManageOperacoesEquipe}
               />
+            </TabsContent>
+          )}
+
+          {p.canManageMembros && (
+            <TabsContent
+              value="membros"
+              className="mt-4 focus-visible:outline-none md:mt-6"
+            >
+              <GerenciarEquipePanel />
             </TabsContent>
           )}
         </Tabs>

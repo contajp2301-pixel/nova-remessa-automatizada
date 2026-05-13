@@ -10,8 +10,8 @@ const dmSans = DM_Sans({
 });
 
 export const metadata: Metadata = {
-  title: 'Connect - Músicas com I.A',
-  description: 'Connect - Sistema de gestão de vendas e operações com inteligência artificial',
+  title: 'Controle de Vendas',
+  description: 'Gestão de vendas, reinvestimentos, resumo de lucro e operações da equipe.',
   generator: 'v0.app',
   icons: {
     icon: [

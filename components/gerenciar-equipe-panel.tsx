@@ -12,7 +12,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
-import { Users, Shield, Loader2, AlertCircle } from "lucide-react";
+import { Users, Loader2, AlertCircle } from "lucide-react";
 import type { MembroPersistido } from "@/lib/membros-store";
 import type { Cargo } from "@/lib/types";
 import { CARGOS_ORDEM } from "@/lib/types";
@@ -180,15 +180,6 @@ export function GerenciarEquipePanel() {
             ))}
           </ul>
         )}
-
-        <div className="flex flex-wrap items-center gap-2 pt-2 text-xs text-muted-foreground">
-          <Shield className="h-3.5 w-3.5" />
-          <span>
-            Em produção na Netlify, use{" "}
-            <strong className="text-foreground">Netlify Blobs</strong> para
-            persistir cargos entre deploys (pacote já incluído).
-          </span>
-        </div>
 
         {!loading && members.length > 0 && (
           <Button

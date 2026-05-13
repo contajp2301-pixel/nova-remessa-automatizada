@@ -10,7 +10,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { LogOut, User, ChevronDown } from "lucide-react";
+import { LogOut, User, ChevronDown, BarChart3 } from "lucide-react";
 
 export function UserHeader() {
   const { usuario, logout } = useAuth();
@@ -18,73 +18,98 @@ export function UserHeader() {
   if (!usuario) return null;
 
   return (
-    <div className="flex items-center gap-4 pb-4 border-b border-[#2d3748]">
-      <div className="flex-1">
-        <h1 className="text-2xl font-bold text-white">Connect</h1>
-        <p className="text-gray-400 text-sm">Músicas com I.A</p>
+    <div className="flex flex-col gap-4 border-b border-border/80 pb-4 md:flex-row md:items-center md:justify-between md:gap-6 md:border-0 md:pb-0">
+      <div className="flex min-w-0 flex-1 items-start gap-3">
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary">
+          <BarChart3 className="h-6 w-6" aria-hidden />
+        </div>
+        <div className="min-w-0">
+          <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+            Controle de vendas
+          </p>
+          <h1 className="truncate text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+            Painel operacional
+          </h1>
+          <p className="mt-0.5 text-sm text-muted-foreground">
+            Resumo, operações e equipe em um só lugar.
+          </p>
+        </div>
       </div>
 
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button
-            variant="ghost"
-            className="flex items-center gap-3 h-auto p-2 hover:bg-[#2d3748]"
-          >
-            {usuario.imagemUrl ? (
-              <img
-                src={usuario.imagemUrl}
-                alt={usuario.nome}
-                width={40}
-                height={40}
-                className="h-10 w-10 rounded-full object-cover shrink-0"
-                referrerPolicy="no-referrer"
-              />
-            ) : (
-              <div
-                className={`h-10 w-10 shrink-0 rounded-full ${getCargoColor(usuario.cargo)} flex items-center justify-center text-white font-bold text-sm`}
-              >
-                {usuario.avatar}
+      <div className="flex flex-wrap items-center justify-between gap-2 sm:justify-end">
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button
+              variant="ghost"
+              className="h-12 min-h-[48px] gap-2 rounded-xl px-3 hover:bg-muted/60"
+            >
+              {usuario.imagemUrl ? (
+                <img
+                  src={usuario.imagemUrl}
+                  alt=""
+                  width={40}
+                  height={40}
+                  className="h-10 w-10 shrink-0 rounded-full object-cover"
+                  referrerPolicy="no-referrer"
+                />
+              ) : (
+                <div
+                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white ${getCargoColor(usuario.cargo)}`}
+                >
+                  {usuario.avatar}
+                </div>
+              )}
+              <div className="hidden text-left sm:block">
+                <p className="max-w-[160px] truncate text-sm font-medium text-foreground">
+                  {usuario.nome}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  {getCargoLabel(usuario.cargo)}
+                </p>
               </div>
-            )}
-            <div className="text-left hidden sm:block">
-              <p className="text-white font-medium text-sm">{usuario.nome}</p>
-              <p className="text-gray-400 text-xs">{getCargoLabel(usuario.cargo)}</p>
-            </div>
-            <ChevronDown className="h-4 w-4 text-gray-400" />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-56 bg-[#1a2332] border-[#2d3748]">
-          <DropdownMenuLabel className="text-gray-400">Minha Conta</DropdownMenuLabel>
-          <DropdownMenuSeparator className="bg-[#2d3748]" />
-          <DropdownMenuItem className="text-gray-300 focus:bg-[#2d3748] focus:text-white cursor-default">
-            <User className="mr-2 h-4 w-4 shrink-0" />
-            <span className="truncate">{usuario.email}</span>
-          </DropdownMenuItem>
-          <DropdownMenuItem className="text-gray-300 focus:bg-[#2d3748] focus:text-white cursor-default">
-            <div className={`mr-2 h-4 w-4 rounded-full ${getCargoColor(usuario.cargo)}`} />
-            <span>{getCargoLabel(usuario.cargo)}</span>
-          </DropdownMenuItem>
-          <DropdownMenuSeparator className="bg-[#2d3748]" />
-          <DropdownMenuItem
-            className="text-red-400 focus:bg-red-500/10 focus:text-red-400 cursor-pointer"
-            onClick={() => logout()}
+              <ChevronDown className="h-4 w-4 text-muted-foreground" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent
+            align="end"
+            className="w-64 border-border bg-popover text-popover-foreground"
           >
-            <LogOut className="mr-2 h-4 w-4" />
-            <span>Sair</span>
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+            <DropdownMenuLabel className="text-muted-foreground">
+              Minha conta
+            </DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem className="cursor-default gap-2 focus:bg-muted">
+              <User className="h-4 w-4 shrink-0" />
+              <span className="truncate">{usuario.email}</span>
+            </DropdownMenuItem>
+            <DropdownMenuItem className="cursor-default gap-2 focus:bg-muted">
+              <div
+                className={`h-3 w-3 shrink-0 rounded-full ${getCargoColor(usuario.cargo)}`}
+              />
+              <span>{getCargoLabel(usuario.cargo)}</span>
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              className="cursor-pointer gap-2 text-destructive focus:bg-destructive/10 focus:text-destructive"
+              onClick={() => logout()}
+            >
+              <LogOut className="h-4 w-4" />
+              Sair
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
 
-      <Button
-        type="button"
-        variant="outline"
-        size="sm"
-        className="border-[#2d3748] text-gray-300 hover:bg-[#2d3748] hover:text-white shrink-0"
-        onClick={() => logout()}
-      >
-        <LogOut className="h-4 w-4 sm:mr-2" />
-        <span className="hidden sm:inline">Sair</span>
-      </Button>
+        <Button
+          type="button"
+          variant="outline"
+          size="lg"
+          className="h-12 min-h-[48px] rounded-xl border-border px-4"
+          onClick={() => logout()}
+        >
+          <LogOut className="h-4 w-4 sm:mr-2" />
+          <span className="hidden sm:inline">Sair</span>
+        </Button>
+      </div>
     </div>
   );
 }

@@ -49,8 +49,8 @@ function LoginForm() {
                 />
               </svg>
             </div>
-            <h1 className="text-3xl font-bold text-white mb-2">Connect</h1>
-            <p className="text-gray-400">Músicas com I.A</p>
+            <h1 className="text-3xl font-bold text-white mb-2">Controle de Vendas</h1>
+            <p className="text-gray-400">Painel operacional da equipe</p>
           </div>
 
           <p className="text-gray-400 text-center text-sm mb-8">
