@@ -1,4 +1,7 @@
-import { auth } from "@/auth";
+import NextAuth from "next-auth";
+import { authConfig } from "@/auth.config";
+
+const { auth } = NextAuth(authConfig);
 
 /** Evita tratar o objeto de erro do Auth.js ({ message }) como sessão válida. */
 function hasSessionUser(authValue: unknown): boolean {

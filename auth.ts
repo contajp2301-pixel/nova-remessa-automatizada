@@ -1,23 +1,30 @@
 import NextAuth from "next-auth";
-import Google from "next-auth/providers/google";
-import type { Cargo } from "@/lib/types";
+import { authConfig } from "@/auth.config";
 import {
   getEffectiveCargo,
   upsertMemberOnSignIn,
 } from "@/lib/membros-store";
-import { normalizeCargo } from "@/lib/cargo-utils";
 
-/** Segredo usado para JWT/cookies (obrigatório em produção). */
-const authSecret =
-  process.env.AUTH_SECRET ?? process.env.NEXTAUTH_SECRET ?? "";
-
+/**
+ * Instância completa (Node): persistência de membros/cargos em Blobs/fs.
+ * O middleware usa apenas `auth.config.ts` para não puxar código Node para o Edge.
+ */
 export const { handlers, signIn, signOut, auth } = NextAuth({
-  ...(authSecret ? { secret: authSecret } : {}),
-  providers: [
-    Google,
-  ],
-  pages: {
-    signIn: "/login",
+  ...authConfig,
+  callbacks: {
+    ...authConfig.callbacks,
+    async jwt({ token, trigger }) {
+      const email = token.email as string | undefined;
+      const sub = token.sub;
+      if (sub) {
+        const cargo = await getEffectiveCargo(sub, email);
+        token.cargo = cargo;
+      }
+      if (trigger === "update" && sub) {
+        token.cargo = await getEffectiveCargo(sub, email);
+      }
+      return token;
+    },
   },
   events: {
     async signIn({ user }) {
@@ -31,29 +38,4 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       }
     },
   },
-  callbacks: {
-    async jwt({ token, trigger }) {
-      const email = token.email as string | undefined;
-      const sub = token.sub;
-      if (sub) {
-        const cargo = await getEffectiveCargo(sub, email);
-        token.cargo = cargo;
-      }
-      if (trigger === "update" && sub) {
-        token.cargo = await getEffectiveCargo(sub, email);
-      }
-      return token;
-    },
-    async session({ session, token }) {
-      if (session.user) {
-        if (token.sub) {
-          session.user.id = token.sub;
-        }
-        const raw = token.cargo as string | undefined;
-        session.user.cargo = normalizeCargo(raw) as Cargo;
-      }
-      return session;
-    },
-  },
-  trustHost: true,
 });
