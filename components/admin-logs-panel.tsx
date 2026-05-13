@@ -25,6 +25,7 @@ import {
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Switch } from "@/components/ui/switch";
 import { cargoBadgeClass, cargoLabel } from "@/lib/cargo-utils";
 import {
   ACTIVITY_ACTION_LABELS,
@@ -64,6 +65,8 @@ export function AdminLogsPanel() {
   const [to, setTo] = useState("");
   const [q, setQ] = useState("");
   const [qDebounced, setQDebounced] = useState("");
+  /** Foco nos eventos operacionais (cadastro, login, ops, vendas, reinvestimentos, cargos). */
+  const [apenasOperacional, setApenasOperacional] = useState(true);
 
   useEffect(() => {
     const t = setTimeout(() => setQDebounced(q.trim()), 350);
@@ -78,8 +81,9 @@ export function AdminLogsPanel() {
     if (from) p.set("from", from);
     if (to) p.set("to", to);
     if (qDebounced) p.set("q", qDebounced);
+    if (apenasOperacional && !action) p.set("preset", "principal");
     return p.toString();
-  }, [userId, action, from, to, qDebounced]);
+  }, [userId, action, from, to, qDebounced, apenasOperacional]);
 
   const load = useCallback(async () => {
     if (!isAdmin) return;
@@ -170,6 +174,25 @@ export function AdminLogsPanel() {
             Filtros
           </CardTitle>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+            <div className="flex flex-col justify-between gap-3 rounded-xl border border-white/10 bg-black/20 p-3 sm:flex-row sm:items-center">
+              <div className="space-y-1">
+                <Label
+                  htmlFor="logs-apenas-op"
+                  className="text-sm font-medium text-foreground"
+                >
+                  Apenas atividade operacional
+                </Label>
+                <p className="text-xs text-muted-foreground">
+                  Cadastros, logins, operações, vendas, reinvestimentos e mudanças
+                  de cargo (oculta dashboard, logout, créditos etc.).
+                </p>
+              </div>
+              <Switch
+                id="logs-apenas-op"
+                checked={apenasOperacional}
+                onCheckedChange={setApenasOperacional}
+              />
+            </div>
             <div className="space-y-2 xl:col-span-2">
               <Label className="text-xs text-muted-foreground">Busca</Label>
               <div className="relative">

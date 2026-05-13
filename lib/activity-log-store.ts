@@ -219,6 +219,8 @@ export function countActiveUsersTodayBrazil(
 export interface ActivityQueryFilters {
   userId?: string;
   action?: ActivityAction;
+  /** Se definido, só entradas cuja ação está na lista. */
+  actionsIn?: ActivityAction[];
   fromYmd?: string;
   toYmd?: string;
   q?: string;
@@ -241,6 +243,10 @@ export function queryActivityEntries(
   }
   if (filters.action) {
     list = list.filter((e) => e.action === filters.action);
+  }
+  if (filters.actionsIn && filters.actionsIn.length > 0 && !filters.action) {
+    const allow = new Set(filters.actionsIn);
+    list = list.filter((e) => allow.has(e.action));
   }
   if (fromY) {
     list = list.filter((e) => dateYmdInBrazil(e.timestamp) >= fromY);

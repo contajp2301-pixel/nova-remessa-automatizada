@@ -98,7 +98,7 @@ function AppContent() {
         d.value === "reinvestimentos" ||
         d.value === "resumo" ||
         (d.value === "operacoes" && permissoes.canViewOperacoesTab) ||
-        (d.value === "membros" && permissoes.canManageMembros) ||
+        (d.value === "equipe" && permissoes.canViewEquipeTab) ||
         (d.value === "logs" && permissoes.canViewAuditLogs),
     }));
   }, [permissoes]);
@@ -106,7 +106,7 @@ function AppContent() {
   useEffect(() => {
     if (!permissoes) return;
     if (tab === "operacoes" && !permissoes.canViewOperacoesTab) setTab("vendas");
-    if (tab === "membros" && !permissoes.canManageMembros) setTab("vendas");
+    if (tab === "equipe" && !permissoes.canViewEquipeTab) setTab("vendas");
     if (tab === "logs" && !permissoes.canViewAuditLogs) setTab("vendas");
   }, [tab, permissoes]);
 
@@ -628,9 +628,9 @@ function AppContent() {
             </TabsContent>
           )}
 
-          {p.canManageMembros && (
+          {p.canViewEquipeTab && (
             <TabsContent
-              value="membros"
+              value="equipe"
               className="tab-panel-enter mt-2 focus-visible:outline-none md:mt-4"
             >
               <GerenciarEquipePanel />

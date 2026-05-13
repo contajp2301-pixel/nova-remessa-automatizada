@@ -11,6 +11,7 @@ import {
 import {
   isActivityAction,
   type ActivityAction,
+  ACTIVITY_LOG_PRESET_PRINCIPAL,
 } from "@/lib/activity-log-types";
 import type { Cargo } from "@/lib/types";
 
@@ -70,6 +71,7 @@ export async function GET(request: Request) {
 
   const userId = searchParams.get("userId") ?? undefined;
   const action = searchParams.get("action");
+  const preset = searchParams.get("preset");
   const fromYmd = searchParams.get("from") ?? undefined;
   const toYmd = searchParams.get("to") ?? undefined;
   const q = searchParams.get("q") ?? undefined;
@@ -77,10 +79,17 @@ export async function GET(request: Request) {
     ? parseInt(searchParams.get("limit")!, 10)
     : 500;
 
+  const actionFilter =
+    action && isActivityAction(action) ? (action as ActivityAction) : undefined;
+  const actionsIn: ActivityAction[] | undefined =
+    preset === "principal" && !actionFilter
+      ? [...ACTIVITY_LOG_PRESET_PRINCIPAL]
+      : undefined;
+
   const entries = queryActivityEntries(state, {
     userId: userId || undefined,
-    action:
-      action && isActivityAction(action) ? (action as ActivityAction) : undefined,
+    action: actionFilter,
+    actionsIn,
     fromYmd: fromYmd || undefined,
     toYmd: toYmd || undefined,
     q: q || undefined,

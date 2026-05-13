@@ -35,6 +35,23 @@ export interface ActivityLogEntry {
   actorName: string | null;
 }
 
+/** Eventos exibidos por padrão na aba Logs (operacional). */
+export const ACTIVITY_LOG_PRESET_PRINCIPAL: readonly ActivityAction[] = [
+  "cadastro",
+  "login",
+  "inicio_operacoes",
+  "inicio_operacoes_admin",
+  "fim_operacoes",
+  "fim_operacoes_admin",
+  "nova_venda",
+  "venda_alteracao",
+  "venda_exclusao",
+  "novo_reinvestimento",
+  "reinvestimento_alteracao",
+  "reinvestimento_exclusao",
+  "mudanca_cargo",
+];
+
 export const ACTIVITY_ACTION_LABELS: Record<ActivityAction, string> = {
   cadastro: "Novo cadastro / primeiro acesso",
   login: "Login",

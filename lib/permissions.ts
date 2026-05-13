@@ -16,7 +16,8 @@ export interface PermissoesUsuario {
   canViewPainelAdminResumo: boolean;
   /** Logs de auditoria e atividade (somente administrador). */
   canViewAuditLogs: boolean;
-  canManageMembros: boolean;
+  /** Aba Equipe: listar membros e alterar cargos (admin + gerente, com regras no servidor). */
+  canViewEquipeTab: boolean;
   canViewNotificacoesEquipe: boolean;
   precisaFluxoOperacoesDia: boolean;
 }
@@ -40,7 +41,7 @@ export function permissoesPorCargo(cargo: Cargo): PermissoesUsuario {
     canManageOperacoesEquipe: isAdministrador,
     canViewPainelAdminResumo: isAdministrador,
     canViewAuditLogs: isAdministrador,
-    canManageMembros: isAdministrador,
+    canViewEquipeTab: isAdministrador || isGerente,
     canViewNotificacoesEquipe: isAdministrador || isGerente,
     precisaFluxoOperacoesDia: isFuncionario,
   };

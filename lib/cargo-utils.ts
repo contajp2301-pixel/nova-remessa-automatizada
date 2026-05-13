@@ -1,4 +1,5 @@
 import type { Cargo } from "@/lib/types";
+import { CARGOS_ORDEM } from "@/lib/types";
 
 /** Migra cargos legados persistidos ou em JWT antigo. */
 export function normalizeCargo(raw: string | undefined | null): Cargo {
@@ -41,4 +42,14 @@ export function isCargo(value: unknown): value is Cargo {
     value === "funcionario" ||
     value === "visualizador"
   );
+}
+
+/**
+ * Cargos que o ator pode atribuir na aba Equipe.
+ * Administrador: todos. Gerente: Gerente, Funcionário, Visualizador (nunca Administrador).
+ */
+export function cargosAtribuiveisPorAtor(actor: Cargo): Cargo[] {
+  if (actor === "administrador") return [...CARGOS_ORDEM];
+  if (actor === "gerente") return ["gerente", "funcionario", "visualizador"];
+  return [];
 }

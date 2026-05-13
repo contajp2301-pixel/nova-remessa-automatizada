@@ -28,7 +28,7 @@ interface DashboardNavProps {
 
 export function DashboardNav({ items, active, onSelect }: DashboardNavProps) {
   const visible = items.filter((i) => i.show);
-  const cols = Math.min(visible.length, 5);
+  const cols = visible.length;
 
   return (
     <>
@@ -47,7 +47,7 @@ export function DashboardNav({ items, active, onSelect }: DashboardNavProps) {
             key={item.value}
             value={item.value}
             className={cn(
-              "group relative rounded-xl px-3 py-3 text-sm font-medium text-muted-foreground",
+              "group relative rounded-xl px-2 py-2.5 text-[10px] font-medium leading-tight text-muted-foreground sm:px-3 sm:py-3 sm:text-xs lg:text-sm",
               "transition-all duration-200 ease-out",
               "hover:text-foreground data-[state=inactive]:hover:bg-white/[0.04]",
               "data-[state=active]:text-white data-[state=active]:shadow-md",
@@ -90,7 +90,7 @@ export function DashboardNav({ items, active, onSelect }: DashboardNavProps) {
                 type="button"
                 onClick={() => onSelect(item.value)}
                 className={cn(
-                  "flex min-h-[3.75rem] flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-semibold uppercase tracking-wide transition-all duration-200 active:scale-[0.97]",
+                  "flex min-h-[3.75rem] flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[9px] font-semibold uppercase leading-tight tracking-wide transition-all duration-200 active:scale-[0.97] sm:text-[10px]",
                   isActive
                     ? item.accent
                       ? "bg-gradient-to-b from-teal-500 to-emerald-600 text-white shadow-lg shadow-teal-500/20"
@@ -119,10 +119,10 @@ export function DashboardNav({ items, active, onSelect }: DashboardNavProps) {
 export function dashboardNavItems(): Omit<DashboardNavItem, "show">[] {
   return [
     { value: "vendas", label: "Vendas", icon: ShoppingCart },
-    { value: "reinvestimentos", label: "Reinv.", icon: Repeat },
-    { value: "resumo", label: "Resumo", icon: PieChart },
-    { value: "operacoes", label: "Ops", icon: Radio, accent: true },
-    { value: "membros", label: "Equipe", icon: Users },
+    { value: "reinvestimentos", label: "Reinvestimentos", icon: Repeat },
+    { value: "resumo", label: "Resumo de Lucro", icon: PieChart },
+    { value: "operacoes", label: "Operações", icon: Radio, accent: true },
+    { value: "equipe", label: "Equipe", icon: Users },
     { value: "logs", label: "Logs", icon: ScrollText },
   ];
 }
