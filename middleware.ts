@@ -1,43 +1,29 @@
-import NextAuth from "next-auth";
-import { authConfig } from "@/auth.config";
-
-const { auth } = NextAuth(authConfig);
-
-/** Evita tratar o objeto de erro do Auth.js ({ message }) como sessão válida. */
-function hasSessionUser(authValue: unknown): boolean {
-  return (
-    !!authValue &&
-    typeof authValue === "object" &&
-    "user" in authValue &&
-    (authValue as { user?: unknown }).user != null
-  );
-}
+import { auth } from '@/lib/auth';
+import { NextResponse } from 'next/server';
 
 export default auth((req) => {
   const { nextUrl } = req;
-  const pathname = nextUrl.pathname;
-  const loggedIn = hasSessionUser(req.auth);
-
-  if (pathname.startsWith("/api/auth")) {
-    return;
-  }
-
-  if (pathname === "/login") {
-    if (loggedIn) {
-      return Response.redirect(new URL("/", nextUrl));
+  const isLoggedIn = !!req.auth;
+  const isAuthPage = nextUrl.pathname.startsWith('/login') || nextUrl.pathname.startsWith('/invite');
+  const isPendingPage = nextUrl.pathname === '/pending';
+  
+  // Allow access to auth pages, pending page, and API routes
+  if (isAuthPage || isPendingPage || nextUrl.pathname.startsWith('/api')) {
+    if (isLoggedIn && nextUrl.pathname === '/login') {
+      // If logged in and trying to access login, redirect to home
+      return NextResponse.redirect(new URL('/', nextUrl));
     }
-    return;
+    return NextResponse.next();
   }
-
-  if (!loggedIn) {
-    const login = new URL("/login", nextUrl.origin);
-    login.searchParams.set("callbackUrl", pathname + nextUrl.search);
-    return Response.redirect(login);
+  
+  // If not logged in, redirect to login
+  if (!isLoggedIn) {
+    return NextResponse.redirect(new URL('/login', nextUrl));
   }
+  
+  return NextResponse.next();
 });
 
 export const config = {
-  matcher: [
-    "/((?!api|_next/static|_next/image|favicon.ico|sw\\.js|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
-  ],
+  matcher: ['/((?!_next/static|_next/image|favicon.ico|.*\\..*).*)'],
 };

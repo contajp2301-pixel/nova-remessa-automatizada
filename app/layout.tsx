@@ -1,18 +1,22 @@
 import type { Metadata } from 'next'
-import { Plus_Jakarta_Sans } from 'next/font/google'
+import { Inter, JetBrains_Mono } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
-import { SessionProvider } from '@/components/session-provider'
+import { AuthProvider } from '@/components/session-provider'
+import { InviteProcessor } from '@/components/nex/invite-processor'
 import './globals.css'
 
-const plusJakarta = Plus_Jakarta_Sans({
-  subsets: ['latin'],
-  variable: '--font-plus-jakarta',
-  display: 'swap',
-})
+const inter = Inter({ 
+  subsets: ["latin"],
+  variable: '--font-sans'
+});
+const jetbrainsMono = JetBrains_Mono({ 
+  subsets: ["latin"],
+  variable: '--font-mono'
+});
 
 export const metadata: Metadata = {
-  title: 'Controle de Vendas',
-  description: 'Gestão de vendas, reinvestimentos, resumo de lucro e operações da equipe.',
+  title: 'NexControl — Painel Admin',
+  description: 'Painel administrativo com notificações em tempo real',
   generator: 'v0.app',
   icons: {
     icon: [
@@ -39,12 +43,12 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="pt-BR" className="bg-background dark">
-      <body
-        className={`${plusJakarta.variable} font-sans antialiased text-[15px] leading-relaxed sm:text-base`}
-      >
-        <div className="pointer-events-none fixed inset-0 -z-10 app-mesh" aria-hidden />
-        <SessionProvider>{children}</SessionProvider>
+    <html lang="pt-BR" className={`${inter.variable} ${jetbrainsMono.variable} dark bg-background`}>
+      <body className="font-sans antialiased">
+        <AuthProvider>
+          <InviteProcessor />
+          {children}
+        </AuthProvider>
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
     </html>

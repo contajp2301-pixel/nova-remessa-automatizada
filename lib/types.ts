@@ -1,92 +1,145 @@
-export type Cargo =
-  | "administrador"
-  | "gerente"
-  | "funcionario"
-  | "visualizador";
+export type UserRole = 'admin' | 'operador';
 
-/** Lista ordenada para selects e validação. */
-export const CARGOS_ORDEM: Cargo[] = [
-  "administrador",
-  "gerente",
-  "funcionario",
-  "visualizador",
-];
-
-export interface Usuario {
+export interface User {
   id: string;
   nome: string;
   email: string;
-  cargo: Cargo;
-  /** Iniciais ou monograma quando não há foto */
+  role: UserRole;
   avatar?: string;
-  /** URL da foto de perfil (ex.: Google) */
-  imagemUrl?: string | null;
 }
 
-export interface Venda {
-  id: number;
-  nomeCliente: string;
-  valorTotal: number;
-  dataVenda: string;
-  status: "Pago" | "Pendente" | "Cancelado";
-  formaPagamento: "PIX" | "Cartão" | "Dinheiro" | "Boleto";
-  observacoes: string;
-  usuarioId: string;
-  usuarioNome: string;
-}
+export type NotificationType = 'dep' | 'saq' | 'bau' | 'remessa' | 'meta' | 'alerta' | 'sucesso' | 'fim-operacao';
 
-export interface Reinvestimento {
-  id: number;
-  descricao: string;
+export interface Notification {
+  id: string;
+  type: NotificationType;
+  casa: string;
+  conta: string;
   valor: number;
-  data: string;
-  observacoes: string;
-  usuarioId: string;
-  usuarioNome: string;
+  desc: string;
+  time: string;
+  remessa: number;
+  mediaPorConta?: number;
+  mediaPorRemessa?: number;
+  userId?: string; // Owner of this notification (for personal remessas)
+  adminOnly?: boolean; // Only visible to admins (for movements)
 }
 
-export interface DadosUsuario {
-  vendas: Venda[];
-  reinvestimentos: Reinvestimento[];
-  creditosBase: number;
-}
-
-export type TipoNotificacao = "inicio_operacoes" | "fim_operacoes";
-
-export interface Notificacao {
+export interface RemessaEncerrada {
   id: string;
-  tipo: TipoNotificacao;
-  usuarioId: string;
-  usuarioNome: string;
-  cargo: Cargo;
-  timestamp: string;
-  data: string;
-  totalVendas?: number;
-  quantidadeVendas?: number;
-  totalReinvestido?: number;
-  quantidadeReinvestimentos?: number;
-  lucroFinal?: number;
-  lida: boolean;
+  casa: string;
+  remessaNum: number;
+  dep: number;
+  saq: number;
+  bau: number;
+  lucro: number;
+  contas: number;
+  mediaPorConta: number;
+  time: string;
 }
 
-export interface StatusOperacao {
-  usuarioId: string;
-  ativo: boolean;
-  inicioTimestamp?: string;
-}
-
-export interface HistoricoOperacao {
+export interface RemessaAtiva {
   id: string;
-  usuarioId: string;
-  usuarioNome: string;
-  data: string;
-  inicioTimestamp: string;
-  fimTimestamp: string;
-  vendas: Venda[];
-  reinvestimentos: Reinvestimento[];
-  totalVendas: number;
-  quantidadeVendas: number;
-  totalReinvestido: number;
-  quantidadeReinvestimentos: number;
-  lucroFinal: number;
+  metaId: string;
+  titulo: string;
+  casa: string;
+  rede: string;
+  plataforma: string;
+  contas: number;
+  qtdContasPorRemessa: number;
+  remessaNum: number;
+  deposito: number;
+  saque: number;
+  bau: number;
+  status: 'Normal' | 'Pendente' | 'Bloqueada' | 'Analise';
+  notas: string;
+  createdAt: string;
 }
+
+export interface Remessa {
+  num: number;
+  casa: string;
+  dep: number;
+  saq: number;
+  bau: number;
+  lucro: number;
+  time: string;
+}
+
+export interface Meta {
+  id: string;
+  titulo: string;
+  casa: string;
+  status: 'Ativa' | 'Fechada';
+  contas: number;
+  metaChavesPix: number;
+  remessas: number;
+  dep: number;
+  saq: number;
+  bau: number;
+  lucro: number;
+  progress: number;
+  mediaPorConta: number;
+  mediaPorRemessa: number;
+  mediaTotal: number;
+}
+
+export interface Operador {
+  nome: string;
+  deps: number;
+  lucro: number;
+  cor: string;
+}
+
+export interface Slot {
+  nome: string;
+  provider: string;
+  perf: string;
+  cor: string;
+}
+
+export interface TelaAberta {
+  nome: string;
+  count: number;
+  status: 'Alta' | 'Normal';
+}
+
+export interface AppState {
+  totalDep: number;
+  totalSaq: number;
+  totalBau: number;
+  totalLucro: number;
+  totalPrej: number;
+  remessaCount: number;
+  depositantes: number;
+  telasAbertas: number;
+  notifCount: number;
+  notifications: Notification[];
+  remessas: Remessa[];
+  metas: Meta[];
+  telas: TelaAberta[];
+  casaDoDia: string;
+}
+
+export const casaColors: Record<string, string> = {
+  'VOY': '#e53e3e',
+  'WE': '#4299e1',
+  'W1': '#9f7aea',
+  'BASSIN': '#f6ad55',
+  'IGNIS': '#fc8181',
+  'KNOCK': '#68d391',
+  'BET7K': '#63b3ed'
+};
+
+export const casas = ['VOY', 'WE', 'W1', 'BASSIN', 'IGNIS', 'KNOCK', 'BET7K'];
+
+export const notifTypeConfig = {
+  dep: { icon: '💰', label: 'Depósito', bgClass: 'bg-[#63b3ed]/10', textClass: 'text-[#63b3ed]' },
+  saq: { icon: '📤', label: 'Saque', bgClass: 'bg-[#38d9a9]/10', textClass: 'text-[#38d9a9]' },
+  bau: { icon: '🏺', label: 'Baú', bgClass: 'bg-[#f6ad55]/10', textClass: 'text-[#f6ad55]' },
+  remessa: { icon: '⚡', label: 'Remessa', bgClass: 'bg-[#b794f4]/10', textClass: 'text-[#b794f4]' },
+  meta: { icon: '🎯', label: 'Meta', bgClass: 'bg-[#e53e3e]/10', textClass: 'text-[#e53e3e]' },
+  alerta: { icon: '⚠️', label: 'Atenção', bgClass: 'bg-[#e53e3e]/10', textClass: 'text-[#e53e3e]' },
+  sucesso: { icon: '🎉', label: 'Parabéns', bgClass: 'bg-[#38d9a9]/10', textClass: 'text-[#38d9a9]' },
+  'fim-operacao': { icon: '📊', label: 'Fim', bgClass: 'bg-[#b794f4]/10', textClass: 'text-[#b794f4]' },
+};
