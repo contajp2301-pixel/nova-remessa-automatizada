@@ -1,57 +1,27 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { useSession } from 'next-auth/react';
 import { useRouter, usePathname } from 'next/navigation';
-import { useUsersStore } from '@/lib/users-store';
 
 interface AuthGuardProps {
   children: React.ReactNode;
   requireAdmin?: boolean;
 }
 
+interface UserData {
+  status: string;
+  role: string;
+}
+
 export function AuthGuard({ children, requireAdmin = false }: AuthGuardProps) {
   const { data: session, status } = useSession();
   const router = useRouter();
   const pathname = usePathname();
-  const { getUser } = useUsersStore();
   const [isAuthorized, setIsAuthorized] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
-  useEffect(() => {
-    // Wait for session to load
-    if (status === 'loading') return;
-
-    // Not logged in
-    if (status === 'unauthenticated') {
-      router.push('/login');
-      return;
-    }
-
-    // Check user status in store
-    if (session?.user?.email) {
-      const user = getUser(session.user.email);
-      
-      // User not in store yet (InviteProcessor will add them)
-      if (!user) {
-        // Wait a bit for InviteProcessor to run
-        const timer = setTimeout(() => {
-          const updatedUser = getUser(session.user.email!);
-          if (updatedUser) {
-            checkUserStatus(updatedUser);
-          } else {
-            // Still no user, redirect to pending
-            router.push('/pending');
-          }
-        }, 500);
-        return () => clearTimeout(timer);
-      }
-
-      checkUserStatus(user);
-    }
-  }, [status, session, pathname]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  const checkUserStatus = (user: { status: string; role: string }) => {
+  const checkUserStatus = useCallback((user: UserData) => {
     // Check status
     if (user.status === 'pending') {
       if (pathname !== '/pending') {
@@ -82,7 +52,50 @@ export function AuthGuard({ children, requireAdmin = false }: AuthGuardProps) {
 
     setIsAuthorized(true);
     setIsLoading(false);
-  };
+  }, [pathname, requireAdmin, router]);
+
+  useEffect(() => {
+    // Wait for session to load
+    if (status === 'loading') return;
+
+    // Not logged in
+    if (status === 'unauthenticated') {
+      router.push('/login');
+      return;
+    }
+
+    // Check user status via API
+    if (session?.user?.email) {
+      const fetchUser = async () => {
+        try {
+          const response = await fetch('/api/users/me');
+          const data = await response.json();
+          
+          if (data.user) {
+            checkUserStatus(data.user);
+          } else {
+            // User not created yet - wait for InviteProcessor
+            setTimeout(async () => {
+              const retryResponse = await fetch('/api/users/me');
+              const retryData = await retryResponse.json();
+              
+              if (retryData.user) {
+                checkUserStatus(retryData.user);
+              } else {
+                // Still no user, redirect to pending
+                router.push('/pending');
+              }
+            }, 1000);
+          }
+        } catch (error) {
+          console.error('Erro ao verificar usuario:', error);
+          setIsLoading(false);
+        }
+      };
+
+      fetchUser();
+    }
+  }, [status, session, pathname, router, checkUserStatus]);
 
   if (isLoading || !isAuthorized) {
     return (

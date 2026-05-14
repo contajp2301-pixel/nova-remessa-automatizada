@@ -1,71 +1,75 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useSession } from 'next-auth/react';
-import { useUsersStore } from '@/lib/users-store';
+import { useRouter } from 'next/navigation';
 
 export function InviteProcessor() {
   const { data: session, status } = useSession();
-  const { getUser, addUser, getInvite, useInvite } = useUsersStore();
+  const router = useRouter();
+  const processedRef = useRef(false);
 
   useEffect(() => {
-    if (status !== 'authenticated' || !session?.user?.email) return;
-
-    const pendingInviteCode = localStorage.getItem('pendingInviteCode');
-    const existingUser = getUser(session.user.email);
-
-    // If user already exists, just clear the pending invite
-    if (existingUser) {
-      if (pendingInviteCode) {
-        localStorage.removeItem('pendingInviteCode');
-      }
+    // Evitar processamento duplicado
+    if (processedRef.current || status !== 'authenticated' || !session?.user?.email) {
       return;
     }
 
-    // New user - check if they have a valid invite
-    if (pendingInviteCode) {
-      const invite = getInvite(pendingInviteCode);
-      
-      if (invite) {
-        // Use the invite and create user with the invite's role
-        const used = useInvite(pendingInviteCode, session.user.email);
-        
-        if (used) {
-          addUser({
-            email: session.user.email,
-            name: session.user.name || '',
-            image: session.user.image || '',
-            role: invite.role,
-            status: 'approved', // Auto-approve users with valid invites
-            inviteCode: pendingInviteCode,
-          });
-          
-          console.log('[v0] User created with invite:', {
-            email: session.user.email,
-            role: invite.role,
-            status: 'approved'
-          });
+    const processUser = async () => {
+      processedRef.current = true;
+
+      try {
+        // Verificar se usuario ja existe
+        const meResponse = await fetch('/api/users/me');
+        const meData = await meResponse.json();
+
+        if (meData.user) {
+          // Usuario ja existe - verificar status
+          if (meData.user.status === 'pending') {
+            router.push('/pending');
+          } else if (meData.user.status === 'rejected') {
+            router.push('/login?error=rejected');
+          }
+          // Limpar convite do localStorage se existir
+          localStorage.removeItem('pendingInviteCode');
+          return;
         }
+
+        // Usuario nao existe - verificar se tem convite
+        const inviteCode = localStorage.getItem('pendingInviteCode');
+        
+        // Criar usuario
+        const createResponse = await fetch('/api/users', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: session.user.email,
+            name: session.user.name,
+            image: session.user.image,
+            inviteCode: inviteCode || undefined,
+          }),
+        });
+
+        const createData = await createResponse.json();
+
+        // Limpar convite do localStorage
+        if (inviteCode) {
+          localStorage.removeItem('pendingInviteCode');
+        }
+
+        // Redirecionar baseado no status
+        if (createData.user?.status === 'pending') {
+          router.push('/pending');
+        } else if (createData.user?.status === 'approved') {
+          router.refresh();
+        }
+      } catch (error) {
+        console.error('Erro ao processar usuario:', error);
       }
-      
-      localStorage.removeItem('pendingInviteCode');
-    } else {
-      // No invite - create user as pending operador
-      addUser({
-        email: session.user.email,
-        name: session.user.name || '',
-        image: session.user.image || '',
-        role: 'operador',
-        status: 'pending',
-      });
-      
-      console.log('[v0] User created without invite:', {
-        email: session.user.email,
-        role: 'operador',
-        status: 'pending'
-      });
-    }
-  }, [status, session, getUser, addUser, getInvite, useInvite]);
+    };
+
+    processUser();
+  }, [session, status, router]);
 
   return null;
 }

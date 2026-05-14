@@ -1,7 +1,6 @@
 'use client';
 
-import { useState } from 'react';
-import { useUsersStore, type AppUser, type Invite } from '@/lib/users-store';
+import { useState, useEffect, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { 
@@ -31,15 +30,124 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 
+interface AppUser {
+  id: string;
+  email: string;
+  name: string | null;
+  image: string | null;
+  role: 'admin' | 'operador';
+  status: 'pending' | 'approved' | 'rejected';
+  created_at: string;
+}
+
+interface Invite {
+  id: string;
+  code: string;
+  role: 'admin' | 'operador';
+  created_by: string;
+  used: boolean;
+  used_by: string | null;
+  expires_at: string;
+  created_at: string;
+}
+
 export function AdminUsuarios() {
-  const { users, invites, updateUserStatus, updateUserRole, createInvite, deleteInvite } = useUsersStore();
+  const [users, setUsers] = useState<AppUser[]>([]);
+  const [invites, setInvites] = useState<Invite[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   const [isCreateInviteOpen, setIsCreateInviteOpen] = useState(false);
   const [newInviteRole, setNewInviteRole] = useState<'operador' | 'admin'>('operador');
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
-  const handleCreateInvite = () => {
-    createInvite('admin', newInviteRole);
-    setIsCreateInviteOpen(false);
+  const fetchData = useCallback(async () => {
+    try {
+      const [usersRes, invitesRes] = await Promise.all([
+        fetch('/api/users'),
+        fetch('/api/invites'),
+      ]);
+      
+      const usersData = await usersRes.json();
+      const invitesData = await invitesRes.json();
+      
+      if (usersData.users) setUsers(usersData.users);
+      if (invitesData.invites) setInvites(invitesData.invites);
+    } catch (error) {
+      console.error('Erro ao carregar dados:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchData();
+  }, [fetchData]);
+
+  const updateUserStatus = async (email: string, status: 'approved' | 'rejected') => {
+    try {
+      const res = await fetch('/api/users', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, status }),
+      });
+      
+      if (res.ok) {
+        setUsers(prev => prev.map(u => 
+          u.email === email ? { ...u, status } : u
+        ));
+      }
+    } catch (error) {
+      console.error('Erro ao atualizar status:', error);
+    }
+  };
+
+  const updateUserRole = async (email: string, role: 'admin' | 'operador') => {
+    try {
+      const res = await fetch('/api/users', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, role }),
+      });
+      
+      if (res.ok) {
+        setUsers(prev => prev.map(u => 
+          u.email === email ? { ...u, role } : u
+        ));
+      }
+    } catch (error) {
+      console.error('Erro ao atualizar cargo:', error);
+    }
+  };
+
+  const handleCreateInvite = async () => {
+    try {
+      const res = await fetch('/api/invites', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ role: newInviteRole }),
+      });
+      
+      const data = await res.json();
+      if (data.invite) {
+        setInvites(prev => [data.invite, ...prev]);
+      }
+      setIsCreateInviteOpen(false);
+    } catch (error) {
+      console.error('Erro ao criar convite:', error);
+    }
+  };
+
+  const deleteInvite = async (inviteId: string) => {
+    try {
+      const res = await fetch(`/api/invites?id=${inviteId}`, {
+        method: 'DELETE',
+      });
+      
+      if (res.ok) {
+        setInvites(prev => prev.filter(i => i.id !== inviteId));
+      }
+    } catch (error) {
+      console.error('Erro ao remover convite:', error);
+    }
   };
 
   const copyInviteLink = (code: string) => {
@@ -76,7 +184,15 @@ export function AdminUsuarios() {
   const pendingUsers = users.filter(u => u.status === 'pending');
   const approvedUsers = users.filter(u => u.status === 'approved');
   const rejectedUsers = users.filter(u => u.status === 'rejected');
-  const activeInvites = invites.filter(i => !i.used && new Date(i.expiresAt) > new Date());
+  const activeInvites = invites.filter(i => !i.used && new Date(i.expires_at) > new Date());
+
+  if (isLoading) {
+    return (
+      <div className="p-6 flex items-center justify-center min-h-[400px]">
+        <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-[#14b8a6]"></div>
+      </div>
+    );
+  }
 
   return (
     <div className="p-6 space-y-8">
@@ -87,6 +203,15 @@ export function AdminUsuarios() {
           <p className="text-[#8b949e] text-sm mt-1">Aprove cadastros e crie links de convite</p>
         </div>
         <div className="flex items-center gap-3">
+          <Button
+            onClick={fetchData}
+            size="sm"
+            variant="outline"
+            className="border-[#1e2736] bg-transparent text-[#8b949e] hover:bg-[#1e2736] hover:text-white"
+          >
+            <RefreshCw className="w-4 h-4 mr-2" />
+            Atualizar
+          </Button>
           <Button
             onClick={() => setIsCreateInviteOpen(true)}
             size="sm"
@@ -176,7 +301,7 @@ export function AdminUsuarios() {
           <div className="space-y-3">
             {activeInvites.map((invite) => (
               <div 
-                key={invite.code}
+                key={invite.id}
                 className="flex items-center justify-between p-4 bg-[#0d1117] border border-[#1e2736] rounded-lg"
               >
                 <div className="flex items-center gap-4">
@@ -185,7 +310,7 @@ export function AdminUsuarios() {
                   </code>
                   {getRoleBadge(invite.role)}
                   <span className="text-[#8b949e] text-sm">
-                    Expira em {new Date(invite.expiresAt).toLocaleDateString('pt-BR')}
+                    Expira em {new Date(invite.expires_at).toLocaleDateString('pt-BR')}
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
@@ -203,7 +328,7 @@ export function AdminUsuarios() {
                     {copiedId === invite.code ? 'Copiado!' : 'Copiar Link'}
                   </Button>
                   <Button
-                    onClick={() => deleteInvite(invite.code)}
+                    onClick={() => deleteInvite(invite.id)}
                     size="sm"
                     variant="outline"
                     className="border-red-500/30 bg-transparent text-red-400 hover:bg-red-500/20 px-2"

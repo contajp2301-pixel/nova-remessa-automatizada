@@ -1,27 +1,27 @@
 'use client';
 
-import { signOut, useSession } from 'next-auth/react';
+import { signOut } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import { Clock, LogOut, Mail, RefreshCw } from 'lucide-react';
-import { useUsersStore } from '@/lib/users-store';
 import { useState } from 'react';
 
 export default function PendingPage() {
-  const { data: session } = useSession();
   const router = useRouter();
-  const { getUser } = useUsersStore();
   const [isChecking, setIsChecking] = useState(false);
 
-  const handleCheckStatus = () => {
+  const handleCheckStatus = async () => {
     setIsChecking(true);
     
-    if (session?.user?.email) {
-      const user = getUser(session.user.email);
+    try {
+      const res = await fetch('/api/users/me');
+      const data = await res.json();
       
-      if (user?.status === 'approved') {
+      if (data.user?.status === 'approved') {
         router.push('/');
         return;
       }
+    } catch (error) {
+      console.error('Erro ao verificar status:', error);
     }
     
     setTimeout(() => setIsChecking(false), 1000);
