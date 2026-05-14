@@ -51,12 +51,12 @@ function migrateState(raw: unknown): MembrosState {
 function bootstrapCargoFromEnv(email: string | null | undefined): Cargo {
   if (!email) return "funcionario";
   const lower = email.toLowerCase();
-  const admins = (process.env.AUTH_ADMIN_EMAILS ?? "")
+  const admins = (process.env.ADMIN_EMAILS ?? "")
     .split(",")
     .map((e) => e.trim().toLowerCase())
     .filter(Boolean);
   if (admins.includes(lower)) return "administrador";
-  const mods = (process.env.AUTH_MODERATOR_EMAILS ?? "")
+  const mods = (process.env.AUTH_GERENTE_EMAILS ?? "")
     .split(",")
     .map((e) => e.trim().toLowerCase())
     .filter(Boolean);
